@@ -348,14 +348,15 @@ voice/
 │       ├── r3_tcresnet.onnx           3차 모델
 │       ├── r3_tcresnet_config.json    특징 설정·종류·기준
 │       └── mel_fb.npy                 log-mel 계산용 필터
-├── kit/                          다른 라즈베리파이에서 바로 쓰는 키트 (zip으로 배포, 11/24 실제 마이크판)
-│   ├── README.md                 키트 안내서 (설치 → 마이크 확인 → 실행 → 받는 화면 → 문제 해결)
-│   ├── install.sh                mosquitto·계정(v1.1.0)·파이썬 환경 설치 (--mqtt-only)
-│   ├── check_mic.sh / mic_device.sh  마이크 찾기·소리 크기 확인
-│   ├── run_mic.sh / watch.sh     실제 마이크 감지(창 1) / 받는 쪽 화면(창 2)
-│   ├── run_test.sh               마이크 없이 샘플로 시험
+├── kit/                          다른 라즈베리파이에서 바로 쓰는 키트 (zip으로 배포, 11/30 보완판)
+│   ├── README.md                 키트 안내서 (새 파이에서 막힌 3가지와 처리, 설치 → 마이크 확인 → 실행 → 원인 찾기)
+│   ├── install.sh                mosquitto·계정(v1.1.0)·파이썬 환경 설치 + 마이크 보드 확인
+│   ├── setup_mic.sh / mic_mixer.sh   마이크 보드(reSpeaker V2.0) 드라이버 설정 / 입력 증폭·필터를 R1과 같게
+│   ├── check_mic.sh / diagnose.sh    마이크 확인(조용히 2초+말하기 4초) / 안 될 때 상태 모으기
+│   ├── run_mic.sh / service.sh   직접 실행(자동 실행이 켜져 있으면 막음) / 자동 실행 관리
+│   ├── watch.sh / run_test.sh    받는 쪽 화면 / 마이크 없이 샘플로 시험
+│   ├── collect_mic.sh / build_kit.sh  R1의 마이크 설정 수집 / voice_kit.zip 만들기 (R1의 실제 MQTT 설정도 담음)
 │   ├── make_samples.py           내 녹음에서 감지되는 위급 말만 골라 샘플 만들기
-│   ├── build_kit.sh              음성 파이에서 voice_kit.zip 만들기 (R1의 실제 MQTT 설정을 담음)
 │   └── mqtt/                     MQTT 브로커 설정 (acl, conf)
 ├── recording/
 │   └── rec_session.py            Pi 마이크 녹음 도우미 (정답표 labels.csv 자동 작성)

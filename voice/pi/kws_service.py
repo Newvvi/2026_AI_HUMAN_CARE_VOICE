@@ -23,6 +23,7 @@ DEFAULT = {
     "device": "plughw:CARD=seeed2micvoicec,DEV=0",
     "http_port": 8080, "public_host": "",          # 비우면 파이 IP 자동
     "pre_s": 10.0, "post_s": 1.0, "max_clips": 300,
+    "near_miss_thr": 0.30, "near_miss_max": 200,      # 3번 평균이 0.30 이상이었는데 알림 기준엔 못 미친 소리를 data/near_miss/ 에 저장 (0이면 끔)
     "mqtt": {"host": "", "port": 1883, "topic": "", "username": "", "password": "", "tls": False, "client_id": "voice-pi"},
     "data_dir": os.path.join(HERE, "data"),
 }
@@ -219,6 +220,7 @@ class Detector:
         self.host = cfg["public_host"] or my_ip()
         self.stat = collections.Counter()
         self.events = []
+        self.nm, self.last_nm = None, -1e9                 # 놓칠 뻔한 소리 저장 대기 상태
 
     def floor_thr(self, rel):
         tail = self.db[-int(60 * SR / FR):]
@@ -254,14 +256,64 @@ class Detector:
             s = 0.0
         self.scores.append(s)
         sm = sum(self.scores) / 3.0
+        if getattr(self, "slog", None):
+            tail = self.db[-int(60 * SR / FR):]
+            floor = float(np.percentile(tail, 20)) if len(tail) >= 100 else -90.0
+            lvl = float(self.db[-12:].max()) if len(self.db) >= 12 else -120.0     # 최근 0.25초의 가장 큰 20ms 구간
+            self.slog.write("%.2f,%.1f,%.1f,%.1f,%d,%.3f,%.3f\n" % (t, lvl, floor, gthr, int(gate), s, sm))
         if self.ev is not None:
             self.ev["conf"] = max(self.ev["conf"], sm)
         self.run = self.run + 1 if sm >= self.cfg["thr"] else 0
         if self.run >= 2 and t - self.last_fire >= 3.0 and self.ev is None:
             self.last_fire = t
             self.ev = {"t_fire": t, "conf": sm, "start": self.speech_start(t)}
+        self.near_miss(t, sm)
         if self.ev is not None:
             self.try_finish(t)
+
+    def near_miss(self, t, sm):
+        """알림 기준엔 못 미쳤지만 점수가 올랐던 소리를 저장한다 (놓친 말·애매한 소리를 나중에 들어 보고 모델을 고치는 단서)"""
+        thr = float(self.cfg.get("near_miss_thr", 0) or 0)
+        if thr <= 0:
+            return
+        if self.nm is None:
+            if self.ev is None and sm >= thr and t - self.last_nm >= 6.0 and t - self.last_fire >= 6.0:
+                self.nm = {"t0": t, "t_save": t + 2.0, "peak": sm}
+            return
+        self.nm["peak"] = max(self.nm["peak"], sm)
+        if self.ev is not None or self.run >= 2:            # 알림으로 이어졌으면 저장하지 않음 (알림 클립이 따로 남음)
+            self.nm = None
+        elif t >= self.nm["t_save"]:
+            self.save_near()
+
+    def save_near(self):
+        nm, self.nm = self.nm, None
+        d = os.path.join(self.data_dir, "near_miss")
+        os.makedirs(d, exist_ok=True)
+        a = max(int((nm["t0"] - 8.0) * SR), self.base)
+        clip = self.buf[a - self.base:]
+        occ = datetime.datetime.fromtimestamp(self.t0 + nm["t0"], KST).replace(microsecond=0)
+        name = "M_%s_s%02d" % (occ.strftime("%y%m%d%H%M%S"), int(nm["peak"] * 100))
+        k, base = 1, name
+        while os.path.exists(os.path.join(d, name + ".wav")):
+            k += 1
+            name = "%s_%d" % (base, k)
+        p = os.path.join(d, name + ".wav")
+        with wave.open(p, "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+            w.writeframes((np.clip(clip, -1, 1) * 32767).astype("<i2").tobytes())
+        lp = os.path.join(d, "near_miss.csv")
+        new = not os.path.exists(lp)
+        with open(lp, "a", newline="", encoding="utf-8-sig") as f:
+            wr = csv.writer(f)
+            if new:
+                wr.writerow(["file", "occurred_at", "peak_score", "clip_s"])
+            wr.writerow([name + ".wav", occ.isoformat(), round(nm["peak"], 3), round(len(clip) / SR, 1)])
+        self.last_nm = self.n / SR
+        self.stat["near_miss"] += 1
+        files = sorted(f for f in os.listdir(d) if f.endswith(".wav"))
+        for f in files[:max(0, len(files) - int(self.cfg.get("near_miss_max", 200)))]:
+            os.remove(os.path.join(d, f))
 
     def speech_start(self, t):
         """감지 시점 앞의 말 덩어리 시작(0.6초 이내 틈은 이어 봄, 최대 6초 전까지)"""
@@ -390,6 +442,15 @@ def stdin_trigger(src, stop):
         src.trigger(int(t) - 1 if t.isdigit() else None)
 
 
+def open_scores(path):
+    """--scores 로 지정하면 0.25초마다 한 줄씩 기록하는 CSV를 연다 (열: 시간초, 크기dB, 바닥dB, 게이트기준dB, 게이트열림, 점수, 3번평균)"""
+    if not path:
+        return None
+    f = open(path, "w", encoding="utf-8", buffering=1)
+    f.write("time_s,level_db,floor_db,gate_thr_db,gate_open,score,avg3\n")
+    return f
+
+
 def read_wav(p):
     with wave.open(p) as w:
         ch, sr, raw = w.getnchannels(), w.getframerate(), w.readframes(w.getnframes())
@@ -411,6 +472,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--file")
     ap.add_argument("--no-mqtt", action="store_true")
+    ap.add_argument("--thr", type=float, help="알림 기준 임시 변경 (예: 0.8). 없으면 설정 파일의 thr")
+    ap.add_argument("--scores", help="판단 기록 CSV 저장 경로 (시간·소리 크기·게이트·점수) — 감지가 안 될 때 원인 분석용")
     ap.add_argument("--device", help="마이크 장치 (예: plughw:1,0). 없으면 설정 파일의 device")
     ap.add_argument("--replay", help="마이크 대신 이 폴더의 샘플을 흘려 보내는 시험 모드")
     ap.add_argument("--auto", type=float, default=0, help="--replay에서 N초마다 자동으로 흘려 보냄")
@@ -419,6 +482,8 @@ def main():
     cfg = load_cfg(a.cfg)
     if a.device:
         cfg["device"] = a.device
+    if a.thr is not None:
+        cfg["thr"] = a.thr
     data_dir = cfg["data_dir"]
     clip_dir = os.path.join(data_dir, "www", "clips")
     os.makedirs(clip_dir, exist_ok=True)
@@ -430,11 +495,15 @@ def main():
     if a.file:
         x = read_wav(a.file)
         det = Detector(cfg, eng, snd, clip_dir, data_dir, time.time(), True)
+        det.slog = open_scores(a.scores)
         t1 = time.time()
         for i in range(0, len(x) - HOP + 1, HOP):
             det.push(x[i:i + HOP])
         if det.ev is not None:
             det.try_finish(det.n / SR, force=True)
+        if det.slog:
+            det.slog.close()
+            print("판단 기록 저장: %s" % a.scores)
         dur = len(x) / SR
         print("파일 %.0f초 처리 %.1f초 | 감지 %d번 | 판단 평균 %.1fms | 게이트 열림 %.0f%%" % (
             dur, time.time() - t1, len(det.events), np.mean(eng.ms) if eng.ms else 0, 100 * det.stat["gate"] / max(det.stat["steps"], 1)))
@@ -464,6 +533,9 @@ def main():
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
     det = Detector(cfg, eng, snd, clip_dir, data_dir, time.time(), False)
     det.source = "replay" if src is not None else "mic"
+    det.slog = open_scores(a.scores)
+    if det.slog:
+        print("판단 기록 저장 중: %s (Ctrl+C로 끝내면 닫힘)" % a.scores, flush=True)
     t_start, last_stat = time.time(), time.time()
     sp = os.path.join(data_dir, "stats.csv")
     need = HOP * CH * 2
@@ -500,6 +572,8 @@ def main():
                              round(max(ms), 1) if ms else "", round(gate, 3), temp, thr, len(det.events)])
     if det.ev is not None:
         det.try_finish(det.n / SR, force=True)
+    if det.slog:
+        det.slog.close()
     if p is not None:
         p.terminate()
     time.sleep(1)

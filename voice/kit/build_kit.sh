@@ -8,7 +8,7 @@ OUT=~/$NAME
 rm -rf "$OUT" && mkdir -p "$OUT/model" "$OUT/samples" "$OUT/mqtt/conf.d"
 cp "$VOICE/pi/kws_service.py" "$OUT/"
 cp "$VOICE"/pi/model/* "$OUT/model/" 2>/dev/null || cp ~/voice/model/* "$OUT/model/"
-for f in install.sh check_mic.sh mic_device.sh run_mic.sh run_test.sh watch.sh README.md; do cp "$VOICE/kit/$f" "$OUT/"; done
+for f in install.sh setup_mic.sh mic_mixer.sh check_mic.sh diagnose.sh service.sh mic_device.sh run_mic.sh run_test.sh watch.sh README.md; do cp "$VOICE/kit/$f" "$OUT/"; done
 cp "$VOICE/kit/mqtt/mosquitto.conf" "$VOICE/kit/mqtt/acl" "$OUT/mqtt/"
 
 echo "== MQTT 설정: R1에서 지금 쓰는 설정을 그대로 담기 (sudo 비밀번호를 물을 수 있음)"
@@ -23,6 +23,9 @@ else
 fi
 echo "  계정: $(grep -E '^user ' "$OUT/mqtt/acl" | awk '{print $2}' | tr '\n' ' ')"
 
+echo "== 마이크 설정: 이 파이(R1)의 마이크 보드 설정과 입력 설정을 담기"
+bash "$VOICE/kit/collect_mic.sh" "$OUT/mic"
+
 cat > "$OUT/kws_service.json" <<'JSON'
 {
  "model_dir": "model", "model": "r3_tcresnet.onnx", "config": "r3_tcresnet_config.json",
@@ -32,6 +35,7 @@ cat > "$OUT/kws_service.json" <<'JSON'
  "pre_s": 10.0, "post_s": 1.0, "max_clips": 300,
  "mqtt": {"host": "localhost", "port": 1883, "topic": "home/alert/audio", "username": "audio", "password": "12345678",
           "tls": false, "client_id": "voice-pi", "status_topic": "home/status/audio"},
+ "near_miss_thr": 0.30, "near_miss_max": 200,
  "data_dir": "data"
 }
 JSON
