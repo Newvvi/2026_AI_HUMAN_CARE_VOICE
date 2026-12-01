@@ -458,6 +458,28 @@ def open_scores(path):
     return f
 
 
+def open_record(path):
+    """--record 로 지정하면 시험 전체 소리를 저장한다. 나중에 같은 모델로 다시 돌려 보거나 다른 설정과 비교할 수 있다."""
+    if not path:
+        return None
+    w = wave.open(path, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+    with open(path + ".start.txt", "w", encoding="utf-8") as f:      # 이 파일의 0초가 언제인지 (시험 메모의 시각과 맞추는 용도)
+        f.write("%.3f\n%s\n" % (time.time(), datetime.datetime.now(KST).isoformat()))
+    return {"w": w, "t": time.time()}
+
+
+def write_record(rec, x):
+    if not rec:
+        return
+    rec["w"].writeframes(np.clip(np.rint(x * 32768.0), -32768, 32767).astype("<i2").tobytes())
+    if time.time() - rec["t"] >= 30:                 # 갑자기 꺼져도 파일이 읽히도록 30초마다 머리 정보를 갱신
+        rec["t"] = time.time()
+        try:
+            rec["w"]._patchheader(); rec["w"]._file.flush()
+        except Exception:
+            pass
+
+
 def read_wav(p):
     with wave.open(p) as w:
         ch, sr, raw = w.getnchannels(), w.getframerate(), w.readframes(w.getnframes())
@@ -480,6 +502,7 @@ def main():
     ap.add_argument("--file")
     ap.add_argument("--no-mqtt", action="store_true")
     ap.add_argument("--thr", type=float, help="알림 기준 임시 변경 (예: 0.8). 없으면 설정 파일의 thr")
+    ap.add_argument("--record", help="시험 전체 소리를 16kHz 모노 wav로 저장 (현장 시험 기록용. 동의를 받은 사람의 목소리만, 끝나면 필요 없는 건 지우기)")
     ap.add_argument("--scores", help="판단 기록 CSV 저장 경로 (시간·소리 크기·게이트·점수) — 감지가 안 될 때 원인 분석용")
     ap.add_argument("--device", help="마이크 장치 (예: plughw:1,0). 없으면 설정 파일의 device")
     ap.add_argument("--replay", help="마이크 대신 이 폴더의 샘플을 흘려 보내는 시험 모드")
@@ -543,12 +566,17 @@ def main():
     det.slog = open_scores(a.scores)
     if det.slog:
         print("판단 기록 저장 중: %s (Ctrl+C로 끝내면 닫힘)" % a.scores, flush=True)
+    rec = open_record(a.record)
+    if rec:
+        print("시험 소리 전체 저장 중: %s" % a.record, flush=True)
     t_start, last_stat = time.time(), time.time()
     sp = os.path.join(data_dir, "stats.csv")
     need = HOP * CH * 2
     while not stop.is_set():
         if src is not None:
-            det.push(src.read())
+            xr = src.read()
+            write_record(rec, xr)
+            det.push(xr)
             b = None
         else:
             b = b""
@@ -565,6 +593,7 @@ def main():
             break
         if b is not None:
             x = np.frombuffer(b, dtype="<i2").reshape(-1, CH)[:, 0].astype(np.float32) / 32768.0
+            write_record(rec, x)
             det.push(x)
         if time.time() - last_stat >= 60:
             last_stat = time.time()
@@ -581,6 +610,8 @@ def main():
         det.try_finish(det.n / SR, force=True)
     if det.slog:
         det.slog.close()
+    if rec:
+        rec["w"].close()
     if p is not None:
         p.terminate()
     time.sleep(1)

@@ -142,6 +142,19 @@ bash run_test.sh --auto 60  # 60초마다 자동
 
 `scores.csv` 열: `time_s, level_db(그 순간 소리 크기), floor_db(바닥 소음), gate_thr_db(게이트 기준), gate_open(0/1), score(모델 점수), avg3(3번 평균)`. 게이트가 안 열리면 소리가 작은 것, 열리는데 점수가 낮으면 모델이 못 알아듣는 것입니다.
 
+## 5-1. 현장 시험 (다른 사람 목소리): 시험 전체 기록
+
+```bash
+bash field_test.sh start 현장1      # 자동 실행(kws)을 잠시 멈추고, 감지 + 판단 기록 + 시험 소리 전체를 백그라운드로 저장 (SSH가 끊겨도 계속)
+bash field_test.sh note "화자1 1m 도와주세요 3번"   # 누가 무엇을 몇 m에서 말하는지 적어 두기 (시각 포함)
+bash field_test.sh status           # 감지 수와 파일 크기
+bash field_test.sh stop             # 끝내고 자동 실행을 다시 켬, 가져올 파일 안내
+```
+- 결과는 `~/field_tests/<날짜_이름>/`에 쌓인다: `session.wav`(시험 소리 전체), `scores.csv`(0.25초마다 소리 크기·게이트·점수), `run.log`(감지 내역), `notes.txt`(메모).
+- **동의를 받은 사람의 목소리만** 녹음한다. `session.wav`에는 시험 중의 모든 소리가 들어가므로 필요 없어지면 지운다. 소리 저장은 1시간에 약 115MB.
+- 가져오기: `scp -r user01@<파이IP>:~/field_tests/<폴더> "$HOME\Desktop\"`
+- 같은 소리로 모델 설정을 바꿔 다시 계산할 수 있어서, 감지가 아쉬울 때 "무엇이 원인인지" 현장에서 추측하지 않고 나중에 확인할 수 있다.
+
 ## 6. 보내는 메시지
 
 | 토픽 | 내용 |
