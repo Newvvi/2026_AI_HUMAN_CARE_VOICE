@@ -43,7 +43,7 @@ Pi는 SD카드 2개를 번갈아 써서 같은 IP에 호스트 키 경고가 뜰
 - 실제 설정 `voice/pi/kws_service.json`(MQTT 비밀번호) — 예시 `kws_service.example.json`만 올린다
 - `dashboard/data/`(받은 감지·확인 표시·클립 사본), `dashboard/.venv/` — 데모용 합성 클립(`dashboard/samples/clips/`)만 올린다
 - 집·휴대폰 Wi-Fi 이름과 비밀번호
-- 모델 가중치(`*.onnx`, `*.pt`): 루트 `.gitignore` 규칙은 제외. `voice/pi/model/r3_tcresnet.onnx`는 11/16에 포함됨 → **포함 여부 결정 대기**
+- 모델 가중치(`*.onnx`, `*.pt`): 루트 `.gitignore` 규칙은 제외. `voice/pi/model/r3_tcresnet.onnx`는 11/16에 포함됨 → **유지로 결정(12/1, D48)**: `voice/pi/model/`의 학습 결과 모델(약 1.2MB)만 저장소에 둔다. AI Hub 데이터와 가공본(wav, npy 캐시, 학습 데이터)은 올리지 않는다
 
 ## 5. 작업 방식
 
