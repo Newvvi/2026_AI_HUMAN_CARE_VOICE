@@ -359,6 +359,10 @@ voice/
 │   ├── collect_mic.sh / build_kit.sh  R1의 마이크 설정 수집 / voice_kit.zip 만들기 (R1의 실제 MQTT 설정도 담음)
 │   ├── make_samples.py           내 녹음에서 감지되는 위급 말만 골라 샘플 만들기
 │   └── mqtt/                     MQTT 브로커 설정 (acl, conf)
+├── provision/                    새 SD 카드를 같은 환경으로 세팅 (12/1)
+│   ├── README.md                 Imager 설정값·bootfs 사전 투입·첫 부팅 세팅·**Claude Code용 프롬프트**
+│   ├── snapshot_pi.sh            지금 파이의 설정을 한 파일로 모음 (읽기 전용, 비밀번호 제외)
+│   └── setup_new_pi.sh           시간대·와이파이 절전·로그 영구 저장·기본 도구·키트 설치
 ├── recording/
 │   └── rec_session.py            Pi 마이크 녹음 도우미 (정답표 labels.csv 자동 작성)
 └── training/

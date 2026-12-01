@@ -3,7 +3,7 @@
 cd "$(dirname "$0")"
 CARD=seeed2micvoicec
 CFG=/boot/firmware/config.txt; [ -f $CFG ] || CFG=/boot/config.txt
-echo "== 1. 기기";        uname -m; tr -d '\0' < /proc/device-tree/model 2>/dev/null; echo
+echo "== 1. 기기";        uname -m; cat /proc/device-tree/model 2>/dev/null | tr -d '\0'; echo
 echo "== 2. 마이크 설정 줄 ($CFG)"; grep -nE '^[[:space:]]*(dtoverlay|dtparam)' $CFG
 echo "== 3. 녹음 장치";    arecord -l 2>/dev/null | grep -E '^(card|카드)' || echo "(없음)"
 echo "== 4. 커널 기록 (마이크 칩·I2S)"; dmesg 2>/dev/null | grep -iE "tlv320|aic3|voicehat|seeed|i2s" | tail -8
