@@ -221,6 +221,7 @@ class Detector:
         self.stat = collections.Counter()
         self.events = []
         self.nm, self.last_nm = None, -1e9                 # 놓칠 뻔한 소리 저장 대기 상태
+        self.dc = None                                     # 직류(DC) 추정값
 
     def floor_thr(self, rel):
         tail = self.db[-int(60 * SR / FR):]
@@ -228,6 +229,12 @@ class Detector:
         return max(floor + rel, self.cfg["gate_abs_dbfs"]) if rel == self.cfg["gate_rel_db"] else floor + rel
 
     def push(self, x):
+        # 직류(DC) 제거: 마이크 칩의 고역 필터가 꺼져 있거나 USB 마이크처럼 DC 오프셋이 있으면, 말이 없어도 20ms 크기가 항상 높게 나와
+        # "바닥 소리 + 15dB" 문턱(게이트)이 크게 올라가고 평소 크기의 말은 모델까지 가지 못한다 (11/27 현장 시험: DC 0.0245 = -32 dBFS, 문턱 -17 dBFS).
+        # 0.25초 조각의 평균을 천천히 따라가는 값(시간 상수 약 2.5초)을 빼서 DC만 없앤다. 말소리(100Hz 이상)는 그대로.
+        m = float(x.mean())
+        self.dc = m if self.dc is None else 0.9 * self.dc + 0.1 * m
+        x = (x - self.dc).astype(np.float32)
         self.buf = np.concatenate([self.buf, x])
         self.n += len(x)
         r = np.concatenate([self.rem, x])               # 0.25초(4000)가 20ms(320)로 나눠떨어지지 않아 남는 부분을 다음으로 넘김

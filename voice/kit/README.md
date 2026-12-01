@@ -24,6 +24,7 @@ bash watch.sh          # 받는 쪽 화면 (다른 창에서)
 |---|---|---|
 | 녹음값이 전부 0 (-120 dBFS) | 파이가 마이크 보드를 **다른 보드(구글 AIY 보이스 HAT)로 알고 있어** 소리 칩이 켜지지 않음 | `setup_mic.sh`가 구글 보드 설정을 끄고 reSpeaker V2.0 설정을 넣음 (설치 마지막에 자동 실행, 재부팅 1번 필요) |
 | `Device or resource busy`, `Address already in use` (8080) | **같은 프로그램이 두 번 실행** (자동 실행 + 직접 `run_mic.sh`) | `run_mic.sh`가 이미 돌고 있으면 시작하지 않고 안내. `check_mic.sh`는 서비스를 잠시 멈췄다가 자동으로 다시 켬 |
+| **말해도 반응이 거의 없음 (게이트가 안 열림)** | 신호에 직류(DC)가 섞이면 감지 문턱이 비정상적으로 높아져요(11/27 현장에서 -17 dBFS). 서비스가 DC를 스스로 빼도록 고쳤고(12/1), `check_mic.sh`가 `직류(DC) 성분이 커요`라고 알려 줘요. 고역 필터는 `bash mic_mixer.sh apply` 로 맞춰요 |
 | 소리가 너무 크거나 작음 | 새 파이는 **입력 증폭(PGA)·고역 필터가 R1과 다를 수 있음** (11/27에 말소리가 -5.9 dBFS로 찌그러짐 직전이었는데, 원인이 이것인지는 확인 전) | `mic_mixer.sh`가 R1과 같게(PGA 24, HPF 0.0045xFs, 또는 R1에서 담아 온 전체 설정) 맞춰서 실행 때마다 적용 |
 
 ## 1. 이 키트가 하는 일
@@ -197,7 +198,7 @@ voice_kit/
 | 녹음값이 전부 0 / 녹음 장치 없음 / 카드 이름이 seeed2micvoicec가 아님 | `bash setup_mic.sh` → 재부팅 → 다시. 그래도 안 되면 HAT를 다시 꽂고 `bash diagnose.sh` |
 | `Device or resource busy` / `Address already in use` | 같은 프로그램이 이미 실행 중. 자동 실행(`bash service.sh status`)이나 다른 창의 `run_mic.sh`를 확인. 하나만 켜기 |
 | 마이크 점검·직접 실행을 하고 싶은데 자동 실행이 켜져 있음 | `bash service.sh stop` → 작업 → `bash service.sh start` (`check_mic.sh`는 알아서 처리) |
-| 말해도 `[감지]`가 안 나옴 | `check_mic.sh`로 소리 크기 확인 → `--scores`로 기록해서 게이트·점수 확인 (5장). 1m 안에서 또렷하게 |
+| 말해도 `[감지]`가 안 나옴 (DC 경고가 없는데도) | `check_mic.sh`로 소리 크기 확인 → `--scores`로 기록해서 게이트·점수 확인 (5장). 1m 안에서 또렷하게 |
 | 소리가 너무 크거나 작음 | `mic/pga.txt` 로 입력 증폭 조정 (5장) |
 | `MQTT: 연결 안 됨` | `systemctl is-active mosquitto`가 `active`인지 확인. 못 보낸 알림은 연결되면 다시 보냄 |
 | 클립 주소가 안 열림 | 노트북·휴대폰과 파이가 같은 와이파이인지, 주소의 IP가 지금 `hostname -I`와 같은지 확인 |

@@ -29,11 +29,17 @@ q, s = load("/tmp/kit_quiet.wav"), load("/tmp/kit_speech.wav")
 if (q != 0).sum() == 0 and (s != 0).sum() == 0:
     print("  ✗ 소리가 전혀 안 들어와요 (값이 전부 0). 마이크 보드의 소리 칩이 꺼져 있는 상태예요.")
     print("    → 마이크 보드 드라이버를 맞추세요:  bash setup_mic.sh   (자세히: bash diagnose.sh)"); sys.exit(2)
+dc = float(q.astype(np.float64).mean() / 32768.0)
+dc_db = 20 * np.log10(abs(dc) + 1e-12)
+q = q.astype(np.float64) - q.astype(np.float64).mean()      # DC를 뺀 뒤의 바닥 소리를 잰다 (서비스도 DC를 빼고 판단함)
+s = s.astype(np.float64) - s.astype(np.float64).mean()
 floor = float(np.median(frames_db(q))); peak = float(frames_db(s).max())
 clip = float((np.abs(s) >= 32000).mean())
 print("  조용할 때 바닥 %.1f dBFS | 말소리 최대 %.1f dBFS | 차이 %.0f dB" % (floor, peak, peak - floor))
 print("  (참고: 조용한 방의 R1은 바닥 약 -71, 1m 말소리 약 -38~-46 dBFS)")
 bad = False
+if dc_db > -50:
+    print("  ! 신호에 직류(DC) 성분이 커요 (%.1f dBFS). 마이크 칩의 고역 필터(HPF)가 꺼져 있을 가능성이 커요 → bash mic_mixer.sh apply  (서비스는 소프트웨어로도 제거해서 감지에는 영향이 없어요)" % dc_db)
 if peak - floor < 15:
     print("  ! 말소리가 바닥보다 15dB 이상 커야 감지가 시작돼요. 마이크에 더 가까이, 또렷하게 말하거나 입력 증폭을 올리세요 (README 문제 해결)."); bad = True
 if clip > 0.001 or peak > -3:
