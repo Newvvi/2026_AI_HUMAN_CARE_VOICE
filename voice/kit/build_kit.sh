@@ -8,7 +8,7 @@ OUT=~/$NAME
 rm -rf "$OUT" && mkdir -p "$OUT/model" "$OUT/samples" "$OUT/mqtt/conf.d"
 cp "$VOICE/pi/kws_service.py" "$OUT/"
 cp "$VOICE"/pi/model/* "$OUT/model/" 2>/dev/null || cp ~/voice/model/* "$OUT/model/"
-for f in install.sh setup_mic.sh mic_mixer.sh check_mic.sh diagnose.sh service.sh field_test.sh preflight.sh mic_device.sh run_mic.sh run_test.sh watch.sh README.md; do cp "$VOICE/kit/$f" "$OUT/"; done
+for f in install.sh setup_mic.sh mic_mixer.sh check_mic.sh diagnose.sh service.sh field_test.sh field_session.sh preflight.sh mic_device.sh run_mic.sh run_test.sh watch.sh README.md; do cp "$VOICE/kit/$f" "$OUT/"; done
 cp "$VOICE/kit/mqtt/mosquitto.conf" "$VOICE/kit/mqtt/acl" "$OUT/mqtt/"
 
 echo "== MQTT 설정: R1에서 지금 쓰는 설정을 그대로 담기 (sudo 비밀번호를 물을 수 있음)"

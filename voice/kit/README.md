@@ -154,6 +154,14 @@ bash field_test.sh stop             # 끝내고 자동 실행을 다시 켬, 가
 - 결과는 `~/field_tests/<날짜_이름>/`에 쌓인다: `session.wav`(시험 소리 전체), `scores.csv`(0.25초마다 소리 크기·게이트·점수), `run.log`(감지 내역), `notes.txt`(메모).
 - **동의를 받은 사람의 목소리만** 녹음한다. `session.wav`에는 시험 중의 모든 소리가 들어가므로 필요 없어지면 지운다. 소리 저장은 1시간에 약 115MB.
 - 가져오기: `scp -r user01@<파이IP>:~/field_tests/<폴더> "$HOME\Desktop\"`
+- **말할 순서를 안내받으며 하려면** `field_session.sh`를 쓴다(내부에서 `field_test.sh`를 부름). 화자마다 폴더가 따로 생기고, 말 하나마다 시각이 `notes.txt`에 자동으로 적힌다.
+  ```bash
+  bash field_session.sh 화자1          # 블록 A B C D 전부 (약 5분): 20초 조용히 → A(1m 12말) → B(3m 12말) → C(3m 약하게 4말) → D(자유 3말)
+  bash field_session.sh 화자2 A B      # 필요한 블록만
+  DRY=1 BASE=2 CUE_GAP=1 bash field_session.sh 연습 A   # 안내만 미리 보기(기록 없음)
+  ```
+  말 사이 간격은 `CUE_GAP`(기본 7초), 처음 조용히 하는 시간은 `BASE`(기본 20초). Ctrl+C로 중간에 끝내도 시험이 정상 종료되어 기록이 저장된다.
+- 감지만 실시간으로 보려면 두 번째 SSH 창에서 `bash watch.sh`(app 계정, `home/alert/#` 구독).
 - 같은 소리로 모델 설정을 바꿔 다시 계산할 수 있어서, 감지가 아쉬울 때 "무엇이 원인인지" 현장에서 추측하지 않고 나중에 확인할 수 있다.
 
 ## 6. 보내는 메시지
