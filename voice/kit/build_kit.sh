@@ -29,7 +29,7 @@ bash "$VOICE/kit/collect_mic.sh" "$OUT/mic"
 cat > "$OUT/kws_service.json" <<'JSON'
 {
  "model_dir": "model", "model": "r3_tcresnet.onnx", "config": "r3_tcresnet_config.json",
- "thr": 0.95, "gate_rel_db": 15.0, "gate_abs_dbfs": -65.0,
+ "thr": 0.95, "gate_rel_db": 10.0, "gate_abs_dbfs": -65.0,
  "device": "plughw:CARD=seeed2micvoicec,DEV=0",
  "http_port": 8080, "public_host": "",
  "pre_s": 10.0, "post_s": 1.0, "max_clips": 300,

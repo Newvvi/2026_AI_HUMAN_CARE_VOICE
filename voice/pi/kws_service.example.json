@@ -3,7 +3,7 @@
  "model": "r3_tcresnet.onnx",
  "config": "r3_tcresnet_config.json",
  "thr": 0.95,
- "gate_rel_db": 15.0,
+ "gate_rel_db": 10.0,
  "gate_abs_dbfs": -65.0,
  "device": "plughw:CARD=seeed2micvoicec,DEV=0",
  "http_port": 8080,
