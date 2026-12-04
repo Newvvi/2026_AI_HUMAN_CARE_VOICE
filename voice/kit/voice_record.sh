@@ -5,16 +5,17 @@
 # 연습 2번(저장 안 함) → 1m 8번 → 3m 8번. 말마다 파일이 따로 저장되고 정답표(labels.csv)가 만들어진다.
 # 결과: ~/voice_rec/<날짜>_<화자>/   → 학습에 쓸 수 있는 같은 형식. 동의를 받은 사람만, 끝나면 안내대로 옮기고 지운다.
 cd "$(dirname "$0")"
+export LC_ALL=C.utf8   # 한글 이름이 깨지지 않게 (파이 기본 설정은 C)
 WHO=$1
 if [ -z "$WHO" ]; then
   echo "녹음하는 사람의 이름을 입력하세요 (폴더와 파일 이름에 쓰입니다. 동의서에 적은 이름이나 가명)"
-  read -r -p "  이름: " WHO
+  read -r -e -p "  이름: " WHO
 fi
 SEC=${REC_SEC:-4}; WAITS=${REC_WAIT:-3}
 DEV=${REC_DEV:-plughw:CARD=seeed2micvoicec,DEV=0}
 ARECORD=${ARECORD:-arecord}
 PY=./.venv/bin/python; [ -x "$PY" ] || PY=python3
-WHO=${WHO//[^0-9A-Za-z가-힣_-]/}; [ -n "$WHO" ] || { echo "화자 이름에는 글자·숫자만 쓰세요"; exit 1; }
+WHO=$(printf %s "$WHO" | iconv -c -f UTF-8 -t UTF-8 2>/dev/null); WHO=${WHO//[^0-9A-Za-z가-힣_-]/}; [ -n "$WHO" ] || { echo "화자 이름에는 글자·숫자만 쓰세요"; exit 1; }
 BASE=$HOME/voice_rec/$(date +%Y%m%d_%H%M)_$WHO; OUT=$BASE; k=1
 while [ -e "$OUT" ]; do k=$((k+1)); OUT=${BASE}_$k; done     # 같은 이름·같은 분에 다시 해도 덮어쓰지 않는다
 PREV=$(ls -d "$HOME"/voice_rec/*_"$WHO" "$HOME"/voice_rec/*_"$WHO"_[0-9]* 2>/dev/null | wc -l)
