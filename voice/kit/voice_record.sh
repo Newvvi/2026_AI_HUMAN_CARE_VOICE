@@ -23,10 +23,14 @@ SVC=0; systemctl is-active --quiet kws 2>/dev/null && SVC=1
 cleanup() { [ $SVC = 1 ] && sudo systemctl start kws >/dev/null 2>&1; echo; echo "끝났습니다."; exit 0; }
 trap cleanup INT TERM
 [ $SVC = 1 ] && { echo "감지 서비스를 잠시 멈춥니다(마이크를 같이 쓸 수 없어서)"; sudo systemctl stop kws; }
-level() { "$PY" -c '
+level() {   # 시작 0.3초(녹음 시작 딸깍 소리)를 파일에서 잘라 내고, "말구간 크기, 조용한 구간 대비 차이"를 출력
+  "$PY" -c '
 import sys,wave,numpy as np
-w=wave.open(sys.argv[1]); x=np.frombuffer(w.readframes(w.getnframes()),dtype="<i2").astype(float)/32768
-print("%.1f"%(20*np.log10(np.sqrt((x**2).mean())+1e-9)), "%.1f"%(20*np.log10(np.abs(x).max()+1e-9)))' "$1"; }
+w=wave.open(sys.argv[1]); x=np.frombuffer(w.readframes(w.getnframes()),dtype="<i2")
+x=x[4800:]; v=wave.open(sys.argv[1],"wb"); v.setnchannels(1); v.setsampwidth(2); v.setframerate(16000); v.writeframes(x.tobytes()); v.close()
+f=x.astype(float)/32768; n=800
+db=20*np.log10(np.array([np.sqrt((f[i:i+n]**2).mean()) for i in range(4000,len(f)-n,n)])+1e-9)
+hi=np.percentile(db,95); lo=np.percentile(db,20); print("%.1f %.1f"%(hi,hi-lo))' "$1"; }
 rec1() {   # 파일 문구 거리 번호
   local f=$1 tries=0
   while :; do
@@ -34,10 +38,11 @@ rec1() {   # 파일 문구 거리 번호
     for s in 3 2 1; do printf '    %s... ' "$s"; sleep ${REC_TICK:-1}; done; printf '\n    \033[1;32m지금 말하세요!\033[0m\n'; printf '\a'
     "$ARECORD" -q -D "$DEV" -f S16_LE -r 16000 -c 1 -d "$SEC" "$f" 2>/dev/null
     read -r rms peak <<<"$(level "$f")"
-    if awk "BEGIN{exit !($peak < -45)}"; then
-      echo "    소리가 너무 작거나 안 들렸어요 (최대 ${peak} dB). 한 번 더 하겠습니다 (마이크 쪽으로, 또렷하게)"
+    LRMS=$rms; LPEAK=$peak
+    if awk "BEGIN{exit !($peak < 15 || $rms < -65)}"; then
+      echo "    말소리가 잘 안 들어갔어요 (말구간 ${rms} dB, 조용한 구간보다 ${peak} dB 큼). 한 번 더 하겠습니다 (마이크 쪽으로, 또렷하게)"
       tries=$((tries+1)); [ $tries -ge 3 ] && { echo "    3번 해도 작아서 넘어갑니다(기록에 표시)"; return 2; }
-    else echo "    OK (소리 크기 ${rms} dB)"; return 0; fi
+    else echo "    OK (말구간 ${rms} dB)"; return 0; fi
   done
 }
 [ "$PREV" -gt 0 ] && echo "※ '$WHO' 이름으로 이미 녹음한 폴더가 ${PREV}개 있습니다. 다른 사람이면 Ctrl+C로 멈추고 다른 이름(화자2 등)으로 하세요."
@@ -48,15 +53,14 @@ read -r -p "   녹음 동의를 받았고 준비되면 엔터 " _
 echo; echo "[연습 2번: 저장 안 됩니다]"
 for i in 0 1; do t=$(mktemp); rec1 "$t" "${PHR[$i]}" 연습 $((i+1))/2; rm -f "$t"; done
 mkdir -p "$OUT"; printf "이름: %s\n녹음 시작: %s\n동의: 확인함\n" "$WHO" "$(date '+%Y-%m-%d %H:%M')" > "$OUT/speaker.txt"
-echo "file,speaker,dist,phrase,rms_db,peak_db,ok" > "$OUT/labels.csv"
+echo "file,speaker,dist,phrase,speech_db,above_quiet_db,ok" > "$OUT/labels.csv"
 for D in 1m 3m; do
   echo; echo "=== $D 거리 ==="; read -r -p "  마이크에서 $D 떨어진 곳에 서서 엔터 " _
   n=0
   for rep in 1 2; do for p in "${PHR[@]}"; do
     n=$((n+1)); f="$OUT/${WHO}_${D}_$(printf %02d $n).wav"
     rec1 "$f" "$p" "$D" "$n/8"; ok=$?
-    read -r rms peak <<<"$(level "$f")"
-    echo "$(basename "$f"),$WHO,$D,$p,$rms,$peak,$([ $ok = 0 ] && echo 1 || echo 0)" >> "$OUT/labels.csv"
+    echo "$(basename "$f"),$WHO,$D,$p,$LRMS,$LPEAK,$([ $ok = 0 ] && echo 1 || echo 0)" >> "$OUT/labels.csv"
   done; done
 done
 echo; echo "완료: $OUT  ($(ls "$OUT"/*.wav | wc -l)개)"
