@@ -185,8 +185,8 @@ bash watch.sh            # 받는 쪽 화면 (다른 창)
 ## 7. 남은 일 (12/4 기준)
 
 - [x] 시연 리허설 (12/4, 집): 4번 말해 4번 도착, `clip_url` 재생 확인 (E-316)
-- [ ] 파이 시험 파일 정리 — `~/field_tests/*_<이름>`(다른 사람 녹음은 동의서 기준), `~/voice_rec/<날짜>_시험`, near_miss 클립, 임시 폴더 `~/kit_build`. **`~/voice_kit/kws_service.json.bak`은 지우지 않는다** (게이트를 되돌릴 때 사용, D52)
-- [ ] 다음 주: 팀 전체 최종 테스트 (전시장 네트워크·앱 브로커 주소 확인)
+- [x] 파이 시험 파일 정리(12/4 밤 완료, D55): 12/2의 다른 사람 목소리 분량은 PC로 옮겨 확인 후 파이에서 삭제. 12/4 본인 시험 폴더는 파이에 남김. **`~/voice_kit/kws_service.json.bak`과 `kws_service.py.bak_1204time`은 지우지 않는다** (각각 게이트·시각 고침을 되돌릴 때 사용, D52·D54)
+- [ ] 다음 주 현장 테스트: 팀 전체 최종 테스트 (현장 네트워크·앱 브로커 주소·시계 기준 확인, 전원을 뽑았다 켜는 시험)
 - 마이크는 전시까지 본인 보관, 모든 시험은 10~30분 단위
 
 참고: [키트 전체 안내 voice/kit/README](../voice/kit/README.md), [14 동의서](14_RECORDING_CONSENT_TEMPLATE.md), [17 인계 요약](17_HANDOFF_SUMMARY.md), [D52 게이트 10](02_DECISIONS.md), [D53 운영 방식](02_DECISIONS.md)
