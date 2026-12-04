@@ -293,13 +293,19 @@ class Detector:
         elif t >= self.nm["t_save"]:
             self.save_near()
 
+    def wall(self, t_s):
+        # 소리 흐름의 t_s초를 실제 시각으로. 부팅 직후 시계가 틀렸다가 맞춰져도 맞도록 "지금 - 지난 시간"으로 계산 (파일 시험은 시작 시각 기준)
+        if self.file_mode:
+            return self.t0 + t_s
+        return time.time() - (self.n / SR - t_s)
+
     def save_near(self):
         nm, self.nm = self.nm, None
         d = os.path.join(self.data_dir, "near_miss")
         os.makedirs(d, exist_ok=True)
         a = max(int((nm["t0"] - 8.0) * SR), self.base)
         clip = self.buf[a - self.base:]
-        occ = datetime.datetime.fromtimestamp(self.t0 + nm["t0"], KST).replace(microsecond=0)
+        occ = datetime.datetime.fromtimestamp(self.wall(nm["t0"]), KST).replace(microsecond=0)
         name = "M_%s_s%02d" % (occ.strftime("%y%m%d%H%M%S"), int(nm["peak"] * 100))
         k, base = 1, name
         while os.path.exists(os.path.join(d, name + ".wav")):
@@ -354,7 +360,7 @@ class Detector:
 
     def emit(self, ev, clip, a_s, b_s, end):
         # occurred_at = 실제로 소리가 난 순간(말 시작). 판정을 끝낸 시각(t_fire)이 아님 — 앱이 영상과 10초 안에 묶는 기준(11/17 앱 팀 요청)
-        occ = datetime.datetime.fromtimestamp(self.t0 + ev["start"], KST).replace(microsecond=0)
+        occ = datetime.datetime.fromtimestamp(self.wall(ev["start"]), KST).replace(microsecond=0)
         iid = "A_" + occ.strftime("%y%m%d%H%M%S")
         k = 1
         while os.path.exists(os.path.join(self.clip_dir, iid + ".wav")):
