@@ -5,7 +5,7 @@
   "environment": {
     "board": "Raspberry Pi 4 Model B Rev 1.5 (4GB, Cortex-A72 x4, max 1800 MHz, no overclock)",
     "case": "no fan / no cooler",
-    "storage": "32GB-class SD (29GB usable)",
+    "storage": "SD card, 29GB usable (about 32GB class, estimated)",
     "os": "Debian 13 (trixie), kernel 6.18.50+rpt-rpi-v8",
     "desktop": "labwc + wayvnc (off only in measurement C)",
     "ambient_temp_c": null,

@@ -91,7 +91,9 @@ flowchart LR
 | 12 | [docs/12_TEAM_AGREEMENT_V05.md](docs/12_TEAM_AGREEMENT_V05.md) | **팀 데이터 협약안 v0.5** (MQTT, 메시지 항목, 판단 규칙, 합의 기록) |
 | 13 | [docs/13_MIC_DAY_RUNBOOK.md](docs/13_MIC_DAY_RUNBOOK.md) | **마이크 도착 당일 런북** (설치, 보정, 시험 순서와 합격 기준) |
 | 14 | [docs/14_RECORDING_CONSENT_TEMPLATE.md](docs/14_RECORDING_CONSENT_TEMPLATE.md) | 녹음 동의서 양식(초안) |
-| 15 | [docs/15_PI5_TEMP_SESSION.md](docs/15_PI5_TEMP_SESSION.md) | **파이5 임시 확인 세션 계획** (SD카드를 파이5에 잠깐 꽂아 속도·열 실측, 계획만 있고 아직 미실행) |
+| 15 | [docs/15_PI5_TEMP_SESSION.md](docs/15_PI5_TEMP_SESSION.md) | **파이5 임시 확인 세션 계획** (SD카드를 파이5에 잠깐 꽂아 속도·열 실측, 계획만 있고 실행 기록 없음, 현재 방식의 파이5 측정은 20·21) |
+| 20 | [docs/20_PI5_SETUP_AND_PERF.md](docs/20_PI5_SETUP_AND_PERF.md) | **파이 5 환경과 성능** (12/4: 설정, 부하·온도·팬·시계, 측정 A~D) |
+| 21 | [docs/21_PI4_VS_PI5_PERF.md](docs/21_PI4_VS_PI5_PERF.md) | **파이 4 vs 파이 5 음성 감지 비교** (12/5: 같은 코드·설정, 판단 20.7~21.3ms 대 7.2~8.4ms) |
 | - | [docs/EXPERIMENT_LOG.md](docs/EXPERIMENT_LOG.md) | 실험 기록표와 앞으로 쓸 양식 |
 | - | [docs/GLOSSARY.md](docs/GLOSSARY.md) | 용어 설명 (AUC, 재현율, 멜 스펙트로그램 등) |
 | - | [docs/CREDITS.md](docs/CREDITS.md) | 데이터·소프트웨어 출처와 사용 조건 |
