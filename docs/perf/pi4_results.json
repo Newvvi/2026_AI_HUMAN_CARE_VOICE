@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "measured_on": "2026-12-05",
+  "notes": "Single run per condition, same method as pi5_baseline.json. Raw CSVs in pi4_raw/. null = not measured/invalid.",
+  "environment": {
+    "board": "Raspberry Pi 4 Model B Rev 1.5 (4GB, Cortex-A72 x4, max 1800 MHz, no overclock)",
+    "case": "no fan / no cooler",
+    "storage": "32GB-class SD (29GB usable)",
+    "os": "Debian 13 (trixie), kernel 6.18.50+rpt-rpi-v8",
+    "desktop": "labwc + wayvnc (off only in measurement C)",
+    "ambient_temp_c": null,
+    "room": "quiet indoor, no music/noise; mic distance about 1 m; daytime/evening 19:47-20:10",
+    "mic": "seeed2micvoicec"
+  },
+  "sync_done": {
+    "repo": "Newvvi/2026_AI_HUMAN_CARE_VOICE, git pull --ff-only (17 commits)",
+    "kws_service_py_md5": "1fac712de118d4a0a506e9e1c1aeefa2 (same as Pi5 measurement)",
+    "model_md5": "87eefb8485b425d6031c4bf99701cb37 (r3_tcresnet.onnx, same as repo)",
+    "gate_rel_db": "15 -> 10 (matches Pi5); backup kws_service.json.bak_pre_bench",
+    "other": "thr 0.95, gate_abs -65, pre_s 10, post_s 1.0 unchanged"
+  },
+  "metrics": {
+    "inference_ms_quiet_window_mean": {"A": 20.7, "C": 21.3, "note": "average of per-minute stats.csv means (mean of last 240 inferences)"},
+    "inference_ms_window_max": {"A": 52.9, "C": 57.7},
+    "gate_open_fraction_avg": {"A": 0.084, "C": 0.086},
+    "mic_floor_dbfs": {"fan_none": -86.4, "runs": 1, "window_s": 2, "first_invalid_attempt_dbfs": -86.6},
+    "desktop_off_memory_saving_mb_approx": 155
+  },
+  "runs": [
+    {"id": "A", "condition": "desktop on, 10 min, 5 utterances", "start": "19:47:02", "samples": 59,
+     "kws_cpu_pct": {"avg": 17.5, "max": 129.9}, "sys_cpu_pct": {"avg": 4.7, "max": 33.6},
+     "kws_rss_mb": 94, "mem_used_mb": {"approx": [474, 481]}, "temp_max_c": 57.4, "throttled": {"0x0": 59},
+     "detections": {"count": 5, "of": 5, "scores": [0.99, 0.98, 0.99, 0.98, 0.99]}, "send_delay_s": null},
+    {"id": "B", "condition": "NOT RUN: no fan on Pi 4; stress-ng 4-core load skipped (no cooler, throttling risk)", "skipped": true},
+    {"id": "C", "condition": "desktop and VNC off (multi-user.target), 10 min, 3 utterances", "start": "19:58:20", "samples": 59,
+     "kws_cpu_pct": {"avg": 11.0, "max": 129.5}, "sys_cpu_pct": {"avg": 2.9, "max": 32.7},
+     "kws_rss_mb": 94, "mem_used_mb": {"min": 317, "max": 344}, "temp_max_c": 55.5, "throttled": {"0x0": 59},
+     "detections": {"count": 3, "of": 3, "scores": [0.99, 0.99, 0.98]}, "send_delay_s": null},
+    {"id": "D", "condition": "check_mic.sh, 1 valid run at 20:13:30 (timed cue, user spoke at 20:13:37 about 1 m), no fan to compare", "temp_c": 55.5,
+     "mic_floor_dbfs": -86.4, "speech_peak_dbfs": -45.5,
+     "note": "first attempt at 20:09:32 (floor -86.6, peak -29.7) discarded: user did not see the cue and did not speak"}
+  ],
+  "limitations": [
+    "single run per condition, no repeats; ambient temperature and power adapter not recorded",
+    "send delay (speech end to MQTT alert) excluded from comparison: mostly designed wait (0.6 s quiet + post_s 1.0 s, max 8 s), not board speed; events.csv speech_start_s/speech_end_s give speech length only",
+    "kws CPU depends on how long the gate was open (non-speech sounds), so it is not a speed comparison",
+    "Pi 4 has no fan/cooler; B (load) and fan RPM not measured; Pi 4 had higher idle temp (about 52-56C) than Pi 5 at start",
+    "board/room differ (4GB vs 8GB, time of day), mic floor not directly comparable"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "measured_on": "2026-12-04",
+  "source": "docs/20_PI5_SETUP_AND_PERF.md; docs/EXPERIMENT_LOG.md E-317..E-323 (raw CSVs remain on the Pi at ~/perf_logs/)",
+  "notes": "Single run per condition. Values transcribed from experiment log, not recomputed from raw CSV. null = not recorded.",
+  "environment": {
+    "board": "Raspberry Pi 5 8GB",
+    "case": "tower case with PWM fan (firmware default fan curve, unchanged)",
+    "storage": "64GB SD",
+    "os": "Debian 13 (trixie)",
+    "desktop": "labwc + wayvnc (off only in measurement C)",
+    "rtc_battery": false,
+    "ambient_temp_c": null,
+    "power_supply": null,
+    "mic": "seeed2micvoicec",
+    "auto_update_timers": "disabled"
+  },
+  "detector": {
+    "script": "voice/pi/kws_service.py",
+    "model": "r3_tcresnet.onnx",
+    "thr": 0.95,
+    "gate_rel_db": 10.0,
+    "gate_abs_dbfs": -65.0,
+    "sample_rate_hz": 16000,
+    "hop_samples": 4000,
+    "hop_s": 0.25,
+    "pre_s": 10.0,
+    "post_s": 1.0,
+    "send_max_wait_s": 8
+  },
+  "tools": {
+    "perf_log": {"path": "voice/tools/perf_log.sh", "interval_s": 10, "sample_window_s": 2, "columns": ["time","kws_cpu_pct","kws_rss_mb","sys_cpu_pct","mem_used_mb","temp_c","arm_mhz","throttled","fan_rpm"]},
+    "fan_test": {"path": "voice/tools/fan_test.sh", "load": "stress-ng --cpu 4", "load_s": 180, "cool_s": 180, "interval_s": 5, "columns": ["time","phase","temp_c","pwm1","fan_rpm","arm_mhz","throttled"]},
+    "check_mic": {"path": "~/voice_kit/check_mic.sh", "runs_per_condition": 1, "window_s": 2}
+  },
+  "metrics": {
+    "inference_ms_idle": {"min": 7.2, "max": 8.4},
+    "inference_ms_under_4core_load": {"mean": 11.3, "max": 30.2},
+    "fan": {"on_temp_c_approx": [49, 50], "off_temp_c_approx": [46, 47], "pwm1": 75, "pwm1_max_scale": 255, "rpm_approx": 1980, "levels_observed": "lowest only"},
+    "mic_floor_dbfs": {"fan_off": -78.6, "fan_on": -81.5, "runs_per_condition": 1},
+    "desktop_off_memory_saving_mb_approx": 180,
+    "alert_send_delay_s": {"short_speech_observed": [1.0, 8.0], "rule": "speech end + 0.6s quiet + post_s 1.0s, or max 8s after fire"}
+  },
+  "runs": [
+    {"id": "A", "experiment": "E-318", "condition": "desktop on, 10 min, ~5 utterances", "samples": 59,
+     "kws_cpu_pct": {"avg": 6.6, "max": 93.5}, "sys_cpu_pct": {"avg": 1.8, "max": 23.3},
+     "kws_rss_mb": 96, "mem_used_mb": {"approx_total": 620}, "temp_max_c": 44.4, "throttled": {"0x0": 59}},
+    {"id": "B", "experiment": "E-319", "condition": "stress-ng --cpu 4 180s + 180s cool, kws running, 1 utterance under load", "samples": 72,
+     "kws_cpu_pct": null, "sys_cpu_pct": {"during_load": 100},
+     "inference_ms": {"mean": 11.3, "max": 30.2}, "detection": {"score": 0.99, "send_delay_s": 1.2},
+     "temp_max_c": 57.6, "fan": {"pwm1": 75, "rpm_approx": 1980}, "throttled": {"0x0": 72}},
+    {"id": "C", "experiment": "E-320", "condition": "desktop and VNC off (multi-user.target), 10 min, 3 utterances", "samples": 59,
+     "kws_cpu_pct": {"avg": 27.6, "max": 107.5, "note": "gate opened by non-speech sound (estimate)"},
+     "sys_cpu_pct": {"avg_raw": 10.2, "avg_excluding_2_artifacts_approx": 7, "max_raw": 100, "artifact_samples": ["22:39:22", "22:44:19"]},
+     "sys_cpu_quiet_pct": [0.1, 0.2], "sys_cpu_quiet_desktop_on_pct": [0.2, 0.4],
+     "kws_rss_mb": 96, "mem_used_mb": {"min": 427, "max": 441, "desktop_on_min": 615, "desktop_on_max": 627},
+     "temp_max_c": 48.3, "throttled": {"0x0": 59},
+     "detections": {"count": 3, "of": 3, "score_range": [0.98, 0.99], "send_delay_s": [5.8, 1.0, 8.0]}},
+    {"id": "D", "experiment": "E-321", "condition": "check_mic.sh fan off vs on, 1 run each",
+     "temp_c": {"fan_off": 46.6, "fan_on": 54.3}, "mic_floor_dbfs": {"fan_off": -78.6, "fan_on": -81.5}, "fan_rpm_on": 1916}
+  ],
+  "checks": {
+    "reboot_check": {"experiment": "E-322", "preflight": {"ok": 20, "warn": 1, "fail": 0}, "service_autostart": true, "throttled": "0x0", "temp_c": 47.2},
+    "stale_clock_fix": {"experiment": "E-323", "decision": "D54", "method": "clock set back 5h, kws restarted, clock restored via NTP", "result": "pass", "real_power_pull_done": false}
+  },
+  "pi4_reference": {
+    "measured_this_session": false,
+    "source": "earlier repo records",
+    "inference_ms": {"min": 16, "max": 20},
+    "temp_1h_max_c": 62.3,
+    "cooler": false,
+    "throttled": "0x0",
+    "speedup_inference_x": {"min": 2.1, "max": 2.7}
+  },
+  "limitations": [
+    "single run per condition, no repeats",
+    "ambient temperature and power adapter not recorded",
+    "perf_log samples a 2 s window every ~10 s, short spikes can be missed",
+    "fan observed at lowest level only; thermal throttling (~80C reported by community) not reached (max 57.6C)",
+    "real power-pull test and exhibition-network clock reference deferred to next week's field test"
+  ]
+}
