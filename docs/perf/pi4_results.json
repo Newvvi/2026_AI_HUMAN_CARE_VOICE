@@ -43,6 +43,19 @@
      "mic_floor_dbfs": -86.4, "speech_peak_dbfs": -45.5,
      "note": "first attempt at 20:09:32 (floor -86.6, peak -29.7) discarded: user did not see the cue and did not speak"}
   ],
+  "thermal_30min_2026_12_06": {
+    "setup": "fresh kit install (voice_kit_1206), desktop on, no case/cooler, perf_log.sh 30 min x2 back-to-back, 176 samples each; ambient temp not recorded; raw CSV in pi4_raw/thermal30_1206/",
+    "A_real": {"start": "22:10:11", "condition": "kws service, real mic/room sound", "gate_open_pct": [38, 50],
+      "kws_cpu_pct": {"avg": 45.6, "max": 132.5}, "sys_cpu_pct": {"avg": 11.9, "max": 35.3}, "kws_rss_mb": 94,
+      "temp_c": {"start": 63.3, "max": 64.7, "mean": 59.1, "mean_by_10min": [58.5, 59.9, 58.8]},
+      "throttled": {"0x0": 176}, "arm_mhz_min": 600, "inference_ms": {"mean_of_minute_means": 20.2, "max": 53.7}, "new_detections": 0},
+    "B_gate_open": {"start": "22:40:33", "condition": "gate always open (gate_rel_db -60, gate_abs_dbfs -200), worst case for kws", "gate_open_pct": 100,
+      "kws_cpu_pct": {"avg": 129.3, "max": 133.0}, "sys_cpu_pct": {"avg": 34.3, "max": 36.5}, "kws_rss_mb": 94,
+      "temp_c": {"start": 60.3, "max": 70.6, "mean": 68.3, "mean_by_10min": [66.5, 69.0, 69.3]},
+      "throttled": {"0x0": 176}, "arm_mhz_min": 900, "inference_ms": {"mean_of_minute_means": 21.0, "max": 55.8},
+      "detections": {"count": 1, "at": "23:06:16", "score": 0.98, "note": "sent via MQTT; cause unknown; gate forced open so not a false-alarm rate"}},
+    "conclusion": "no throttling in 30 min for either condition; B plateaus near 69-70C, about 10C below Pi 4 soft-throttle (~80C, estimated)"
+  },
   "limitations": [
     "single run per condition, no repeats; ambient temperature and power adapter not recorded",
     "send delay (speech end to MQTT alert) excluded from comparison: mostly designed wait (0.6 s quiet + post_s 1.0 s, max 8 s), not board speed; events.csv speech_start_s/speech_end_s give speech length only",

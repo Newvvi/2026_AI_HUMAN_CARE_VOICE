@@ -29,7 +29,7 @@
 | 학습 데이터·녹음·학습 결과·모델 원본 | Google Drive `LAB` — PC(Git Bash)에서는 `"/g/내 드라이브/LAB"` (Google Drive 데스크톱 앱, 11/16 확인) |
 | 학습 결과(모델) | `LAB/kws/runs_full/<실험이름>/` (`.onnx`, `_config.json`, `mel_fb.npy`) |
 | Pi 녹음 묶음 | `LAB/own_pi/own_test_*.tar.gz` |
-| 음성 Pi | 이름 `r1-audio`(11/23~), 집에서는 `user01@192.168.0.41` (집 공유기, IP 고정), 휴대폰 핫스팟에서는 IP가 바뀜 → `dashboard`의 R1 자동 찾기 사용, 저장소 `~/AI_HUMAN_CARE` (`git pull`만, push는 PC에서), 서비스 `voice/pi/` (systemd `kws`), 가상환경 `~/asr`, 녹음 `~/own_test/` |
+| 음성 Pi | 이름 `r1-audio`(11/23~), 집에서는 `user01@192.168.0.41` (집 공유기, IP 고정), 휴대폰 핫스팟에서는 IP가 바뀜 → `dashboard`의 R1 자동 찾기 사용, 저장소 `~/AI_HUMAN_CARE` (`git pull`만, push는 PC에서). **12/6부터 파이 4에 키트 방식으로 새로 설치**(파이 5와 같음): 운영 폴더 `~/voice_kit`(가상환경 `.venv`, `service.sh` → systemd `kws`가 `run_mic.sh` 실행), 설정 백업 `~/backup_1206`, 키트 zip은 PC `LAB/8_github_updates/files_zip/voice_kit_1206.zip`. 예전 방식(`voice/pi/` + `~/asr`)과 `~/own_test/`는 파이에서 지움(PC에 사본) |
 | PC 명령 창 | PowerShell 기준: 바탕화면 경로는 `"$HOME\Desktop\파일"` (Git Bash는 `~/Desktop/파일`) |
 | 이 저장소(작업 원본) | PC `~/Desktop/LAB/AI_HUMAN_CARE` (바탕화면의 LAB 폴더, 드라이브 LAB과 다름) — Git 저장소는 드라이브 안에 두지 않는다(동기화가 `.git`을 깨뜨릴 수 있음) |
 | PC 임시 파일 | 바탕화면 (작업이 끝나면 저장소나 드라이브로 옮긴다) |
@@ -74,4 +74,5 @@ Pi는 SD카드 2개를 번갈아 써서 같은 IP에 호스트 키 경고가 뜰
 - 12/2: 파이 5(새 SD)에서 키트의 마이크 설정이 그대로 동작(P37). 현장 시험 도구 `voice/kit/field_test.sh`·`kws_service.py --record`: 시험 전체를 기록 (D49). 녹음에는 동의를 받은 사람만.
 - 현장 시험: 계획표 `docs/16_FIELD_TEST_PLAN_1202.md`, 점검 `voice/kit/preflight.sh`. 타인 목소리 파일은 저장소·외부 서비스에 올리기 전 동의서(`docs/14`)의 사용 범위를 확인한다.
 - 12/5: 파이 4를 파이 5와 같은 코드·설정(`gate_rel_db` 10)으로 맞춰 A·C·D를 재고 비교(E-324\~E-326, [21](docs/21_PI4_VS_PI5_PERF.md)): 판단 20.7\~21.3ms 대 7.2\~8.4ms, 감지 같음, 파이 4 최고 55.5\~57.4℃. 부하(B)와 전송 지연은 비교 제외(팬 없음/설계상 대기 시간). 원본 CSV는 저장소에 올리지 않음.
+- 12/6: 파이 5를 영상 팀에 양보할 수 있어 파이 4로 이전(P41). 홈 정리 → 최신 저장소로 만든 키트로 새로 설치 → 시험 통과. 파이 5를 다시 쓸 수 있으면 파이 5 운영이 우선. 고정 IP·핫스팟은 다음 주 모의 실험에서 정한다.
 - 12/2 현장 직전: 파이 5 `preflight.sh` 20/20 정상, 핫스팟 재부팅 리허설은 하지 않음(현장에서 확인). 현장 시험 결과는 P38로 이어 쓰고, 시험 뒤 R1에서 최종 zip을 다시 만든다.
