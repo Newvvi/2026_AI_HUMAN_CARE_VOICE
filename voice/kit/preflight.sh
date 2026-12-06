@@ -16,13 +16,13 @@ SYN=$(timedatectl 2>/dev/null | awk -F': ' '/synchronized/{print $2}')
 [ "$SYN" = yes ] && ok "시간 동기화됨" || warn "시간 동기화 안 됨 (인터넷에 연결되면 맞춰져요)"
 
 echo "== 네트워크"
-SSID=$(nmcli -t -f ACTIVE,SSID dev wifi 2>/dev/null | awk -F: '$1=="yes"{print $2; exit}')
+SSID=$(LANGUAGE=C LC_ALL=C nmcli -t -f ACTIVE,SSID dev wifi 2>/dev/null | awk -F: '$1=="yes"{print $2; exit}')
 IP=$(hostname -I | awk '{print $1}')
 [ -n "$IP" ] && ok "연결: ${SSID:-유선} / IP $IP" || bad "IP가 없어요 (네트워크 연결 확인)"
 if nmcli -t -f NAME connection show 2>/dev/null | grep -qx hotspot; then
   ok "핫스팟 등록됨 (우선순위 $(nmcli -g connection.autoconnect-priority connection show hotspot 2>/dev/null))"
 else warn "hotspot 연결이 등록돼 있지 않아요"; fi
-PS=$(iw wlan0 get power_save 2>/dev/null | awk '{print $3}')
+PS=$(PATH="$PATH:/usr/sbin:/sbin" iw wlan0 get power_save 2>/dev/null | awk '{print $3}')
 [ "$PS" = off ] && ok "와이파이 절전 꺼짐" || warn "와이파이 절전이 꺼져 있지 않아요 (${PS:-확인 불가})"
 
 echo "== 마이크"
