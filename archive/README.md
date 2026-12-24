@@ -16,5 +16,6 @@
 | [07 로드맵](docs/07_ROADMAP.md) | 11/08까지의 계획과 점검표 |
 | [08 팀 공유](docs/08_TEAM_SHARING.md) | 팀 협의 내용과 합의 기록 (11/06~11/23) |
 | [12 팀 데이터 협약안 v0.5](docs/12_TEAM_AGREEMENT_V05.md) | 11/08의 메시지 형식과 판단 규칙 (이후 바뀜) |
+| [12/19 모순 점검 결과](docs/REVIEW_2026-12-19.md) | 커밋 62e8bfb를 점검해 찾은 모순 12건과 확인 필요 5개 (처리 결과는 타임라인 P43) |
 
 방향을 바꾼 판단은 [결정 기록 D25, D31](../docs/record/02_DECISIONS.md), 날짜별 과정은 [타임라인 P0~P23](../docs/record/01_TIMELINE.md)에 있습니다. 코드 전체 안내는 [code/README.md](code/README.md)에 있습니다.

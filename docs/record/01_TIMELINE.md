@@ -519,6 +519,7 @@ flowchart LR
 
 - 고친 스크립트(`build_kit.sh`, `check_mic.sh`, `install.sh`, `watch.sh`, `preflight.sh`, `kws_service.py` 기본값)는 리눅스 컨테이너에서 확인했고, **라즈베리파이 실기에서는 다시 돌려 보지 않았다.**
 - 12/4 소음 시험 2차의 점수가 P40(1번이 0.82)과 E-314·D52(모두 0.96 이상)에서 달랐다. 나중에 정리한 값이 맞다는 본인 확인에 따라 0.96 이상으로 통일했다.
+- 12/19 점검 원문: [REVIEW_2026-12-19](../../archive/docs/REVIEW_2026-12-19.md)
 
 ---
 

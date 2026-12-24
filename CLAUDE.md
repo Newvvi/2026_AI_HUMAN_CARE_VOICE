@@ -28,7 +28,7 @@
 |---|---|
 | 학습 데이터·녹음·학습 결과·모델 원본 | Google Drive의 `LAB` 폴더 (모델은 `LAB/kws/runs_full/<실험이름>/`, Pi 녹음은 `LAB/own_pi/`) |
 | 키트 zip, 파이 4에서 옮긴 녹음 | PC `LAB/8_github_updates/files_zip/`, `LAB/7_transfer/pi/` |
-| 이 저장소의 작업본 | PC 바탕화면 `LAB/AI_HUMAN_CARE`. Git 저장소는 드라이브 안에 두지 않는다(동기화가 `.git`을 깨뜨릴 수 있음) |
+| 이 저장소의 작업본 | PC 사용자 폴더의 `2026_AI_HUMAN_CARE_VOICE` (12/20 이전 작업본은 PC의 보관 zip 안). Git 저장소는 드라이브 안에 두지 않는다(동기화가 `.git`을 깨뜨릴 수 있음) |
 | 음성 파이 | 파이 4 `r1-audio`(12/6 키트 설치), 파이 5 `r5-audio`(12/2~12/5). 운영 폴더 `~/voice_kit`, 서비스 `kws` |
 
 ## 4. 올리지 않는 것
