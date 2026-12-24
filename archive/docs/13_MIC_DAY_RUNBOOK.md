@@ -1,5 +1,7 @@
 # 13. 마이크(reSpeaker) 도착 당일 런북과 재평가 계획
 
+> **지난 기록 (archive).** 마이크가 오기 전에 만든 Whisper 방식 기준의 절차입니다. 실제 설치와 점검은 [키트 안내서](../../voice/kit/README.md)로 했습니다. 시험 S1~S8은 이 표대로 하지 않았고, 실제 시험은 [voice/README 7장](../../voice/README.md#7-시험-결과)에 있습니다.
+
 > 마이크가 도착하면 이 순서대로 합니다. **이 문서의 절차는 Seeed 위키(V2 문서)와 코드를 따라 정리한 것이고, 실제 장비에서는 아직 실행하지 못했습니다** (`(미시험)`). 도착 후 실제 결과로 이 문서를 고칩니다.
 > 위키: [Getting Started with Raspberry Pi (V2)](https://wiki.seeedstudio.com/respeaker_2_mics_pi_hat_raspberry_v2/) (2026-01-29 갱신본을 2026-11-08에 확인). V1과 V2는 드라이버가 다르니 [하드웨어 버전 구분 문서](https://wiki.seeedstudio.com/how-to-distinguish-respeaker_2-mics_pi_hat-hardware-revisions/)로 **V2.0이 맞는지 먼저 확인**합니다.
 

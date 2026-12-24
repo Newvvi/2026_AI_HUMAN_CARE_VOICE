@@ -25,5 +25,5 @@
 | `03_train_classifier.ipynb` | CPU | 프레임 단위 MLP, N프레임 연속 규칙, 임계값 표 |
 | `03b_train_classifier.ipynb` | CPU | 정상 가중치 3배, 말소리 없는 위급 프레임 제외 |
 
-- 초기 버전 노트북(`01`, `02`의 v1)은 위상 처리 오류가 있던 데이터를 읽으므로 포함하지 않았습니다 ([09 #17](../../../docs/record/09_CORRECTIONS_AND_LESSONS.md)).
+- 초기 버전 노트북(`01`, `02`의 v1)은 위상 처리 오류가 있던 데이터를 읽으므로 포함하지 않았습니다 ([정정 17](../../../docs/record/09_CORRECTIONS_AND_LESSONS.md)).
 - 노트북은 가짜 데이터로 흐름을 시험했고, 코랩에서의 실행 결과는 [10 §4](../../docs/10_YAMNET_TRACK.md)에 있습니다.
