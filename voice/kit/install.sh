@@ -2,9 +2,15 @@
 # 음성 파이 키트 설치: MQTT 브로커(mosquitto) + 계정·권한(v1.1.0) + 파이썬 환경
 # 사용: bash install.sh            처음 한 번 (인터넷 필요, sudo 비밀번호를 물을 수 있음). 마지막에 마이크 보드 드라이버도 확인해요
 #       bash install.sh --mqtt-only  MQTT 설정만 다시 (프로그램 설치 건너뜀)
+#       MQTT_PW='새 비밀번호' bash install.sh --mqtt-only   비밀번호 바꾸기 (설정 파일에도 저장)
 set -e
 cd "$(dirname "$0")"
-PW=12345678
+source ./mqtt_pw.sh
+PW=$(mqtt_pw)
+[ -n "$PW" ] || { echo "MQTT 비밀번호가 없어요. 이렇게 정해 주세요:  MQTT_PW='비밀번호' bash install.sh"; exit 1; }
+if [ -n "$MQTT_PW" ]; then        # 새로 정한 값은 감지 서비스가 쓰는 설정 파일에도 넣는다
+  python3 -c 'import json,sys; p="kws_service.json"; c=json.load(open(p,encoding="utf-8")); c["mqtt"]["password"]=sys.argv[1]; json.dump(c,open(p,"w",encoding="utf-8"),ensure_ascii=False,indent=1)' "$MQTT_PW"
+fi
 MQTT_ONLY=0; [ "$1" = "--mqtt-only" ] && MQTT_ONLY=1
 ok()   { echo -e "\033[32m  ✓ $*\033[0m"; }
 warn() { echo -e "\033[33m  ! $*\033[0m"; }
@@ -33,7 +39,7 @@ if [ $MQTT_ONLY = 0 ]; then
   .venv/bin/pip install -q numpy onnxruntime paho-mqtt
   .venv/bin/python -c "import numpy, onnxruntime, paho.mqtt; print('  ✓ onnxruntime', onnxruntime.__version__)"
 else
-  echo "== 2~3/5 프로그램 설치 건너뜀 (--mqtt-only)"
+  echo "== 2~3/6 프로그램 설치 건너뜀 (--mqtt-only)"
 fi
 
 echo "== 4/6 MQTT 브로커 설정 (계정·권한, 포트 1883)"
@@ -56,7 +62,7 @@ sudo chmod 0700 "$PW_PATH"
 sudo systemctl enable mosquitto >/dev/null 2>&1
 sudo systemctl restart mosquitto
 sleep 1
-systemctl is-active --quiet mosquitto && ok "mosquitto 실행 중 | 계정: $(echo $USERS | tr '\n' ' ')| 비밀번호 모두 $PW | 예전 설정 백업: $BK" \
+systemctl is-active --quiet mosquitto && ok "mosquitto 실행 중 | 계정: $(echo $USERS | tr '\n' ' ')| 비밀번호는 kws_service.json 의 mqtt.password | 예전 설정 백업: $BK" \
   || { echo "  mosquitto가 켜지지 않았어요:"; sudo journalctl -u mosquitto -n 15 --no-pager; exit 1; }
 
 echo "== 5/6 보내기·받기 시험 (audio → app)"
@@ -77,5 +83,5 @@ fi
 
 IP=$(hostname -I | awk '{print $1}')
 echo
-echo "설치 끝. 이 파이 주소: $IP  (MQTT $IP:1883, 계정 비밀번호 모두 $PW)"
+echo "설치 끝. 이 파이 주소: $IP  (MQTT $IP:1883, 비밀번호는 kws_service.json 의 mqtt.password)"
 echo "다음:  bash check_mic.sh  →  bash run_mic.sh  (다른 창에서 bash watch.sh) / 전원만 켜면 자동 실행: bash service.sh install"

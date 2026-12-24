@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""음성 위급 감지 서비스 (Pi 4 + reSpeaker, ONNX 모델)
+"""음성 위급 감지 서비스 (Raspberry Pi 4·5 + reSpeaker, ONNX 모델)
 
   python3 kws_service.py                     마이크로 실행 (서비스 모드)
   python3 kws_service.py --file X.wav        파일로 시험 (빠르게 처리, 감지마다 클립 저장)
@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT = {
     "model_dir": os.path.join(HERE, "model"), "model": "r3_tcresnet.onnx", "config": "r3_tcresnet_config.json",
     "thr": 0.95,                        # 모델 설정(0.90)을 덮어씀: 오경보 0 기준
-    "gate_rel_db": 15.0, "gate_abs_dbfs": -65.0,   # 학습·평가와 같은 게이트 (예전 서비스 -43dBFS는 쓰지 않음)
+    "gate_rel_db": 10.0, "gate_abs_dbfs": -65.0,   # 바닥 소리 + 10dB (12/4 소음 시험 뒤 15 → 10, D52. 학습 노트북의 평가는 15)
     "device": "plughw:CARD=seeed2micvoicec,DEV=0",
     "http_port": 8080, "public_host": "",          # 비우면 파이 IP 자동
     "pre_s": 10.0, "post_s": 1.0, "max_clips": 300,
@@ -230,7 +230,7 @@ class Detector:
 
     def push(self, x):
         # 직류(DC) 제거: 마이크 칩의 고역 필터가 꺼져 있거나 USB 마이크처럼 DC 오프셋이 있으면, 말이 없어도 20ms 크기가 항상 높게 나와
-        # "바닥 소리 + 15dB" 문턱(게이트)이 크게 올라가고 평소 크기의 말은 모델까지 가지 못한다 (11/27 현장 시험: DC 0.0245 = -32 dBFS, 문턱 -17 dBFS).
+        # "바닥 소리 + gate_rel_db" 문턱(게이트)이 크게 올라가고 평소 크기의 말은 모델까지 가지 못한다 (11/27 현장 시험: DC 0.0245 = -32 dBFS, 문턱 -17 dBFS).
         # 0.25초 조각의 평균을 천천히 따라가는 값(시간 상수 약 2.5초)을 빼서 DC만 없앤다. 말소리(100Hz 이상)는 그대로.
         m = float(x.mean())
         self.dc = m if self.dc is None else 0.9 * self.dc + 0.1 * m
@@ -392,7 +392,6 @@ class Detector:
             os.remove(os.path.join(self.clip_dir, f))
 
 
-# ------------------------------------------------------------------ 실행
 # ------------------------------------------------------------------ 마이크 없는 시험용 소리 (재생 소스)
 class ReplaySource:
     """배경 소리(background.wav, 없으면 아주 작은 잡음)를 실시간으로 흘리다가, 요청이 오면 위급 말 샘플을 섞어 넣는다.
@@ -503,6 +502,7 @@ def stats_line(det, eng, t_start):
         "%.1f℃" % temp if temp else "-", thr or "-", len(det.events)), temp, thr, gate, ms)
 
 
+# ------------------------------------------------------------------ 실행
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--file")

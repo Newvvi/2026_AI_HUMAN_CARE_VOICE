@@ -1,4 +1,4 @@
-# 새 SD 카드 세팅 (Raspberry Pi 4, 음성 파이)
+# 새 SD 카드 세팅 (음성 파이, Raspberry Pi 4·5)
 
 > 지금 쓰는 음성 파이(R1)와 같은 환경을 새 SD 카드에 만드는 방법. 11/30~12/1 현장 시험·카드 오류에서 겪은 문제를 반영했다.
 > 사람이 직접 하는 부분과 **Claude Code에 맡기는 부분**(아래 [6장](#6-claude-code용-프롬프트))을 나눴다.
@@ -18,10 +18,10 @@ Imager에서 OS를 고른 뒤 **설정 편집**(톱니바퀴)에서 입력한다
 
 | 항목 | 값 | 이유 |
 |---|---|---|
-| 하드웨어 | Raspberry Pi 4 | 이 프로젝트는 Pi 4에서만 시험함 (Pi 5는 확인 안 함) |
+| 하드웨어 | Raspberry Pi 4 또는 5 | 키트는 두 보드에서 모두 확인함(타임라인 P37·P41). 아래 순서와 스크립트는 파이 4 기준으로 썼음 |
 | OS | **Raspberry Pi OS Lite (64-bit)** | 화면이 필요 없는 서비스 파이. 데스크톱을 올리면 메모리·CPU를 쓴다. 현장 시험 파이가 Lite였고, 키트는 64비트(`aarch64`)만 설치됨. R1은 Python 3.13(Debian 13 trixie 계열로 추정) |
-| 호스트 이름 | R1은 `r1-audio` → 새 카드는 다른 이름 (예: `r2-audio`) | 같은 네트워크에 이름이 겹치면 접속이 헷갈림 |
-| 사용자 | R1은 `user01` (같은 이름 권장) | 문서·명령이 `user01` 기준 |
+| 호스트 이름 | R1은 `r1-audio` → 새 카드는 다른 이름 (예: `r1-audio-b`) | 같은 네트워크에 이름이 겹치면 접속이 헷갈림. `r2`는 영상 파이를 부르는 이름이라 쓰지 않음 |
+| 사용자 | R1과 같은 이름 권장 | 아래 명령의 `<사용자>` 자리에 넣음 |
 | 비밀번호 | 팀이 아는 값, **직접 입력** (저장소·문서에 쓰지 않음) | |
 | SSH | **켜기**. 가능하면 "공개 키만 허용" + PC의 공개 키 붙여 넣기 | 비밀번호 입력 없이 접속, Claude Code가 사용 가능 |
 | 와이파이 | 집 공유기 하나 (Imager는 1개만) | 핫스팟은 첫 부팅 뒤 `nmcli`로 추가 |
@@ -35,7 +35,7 @@ Get-Content $HOME\.ssh\id_ed25519.pub       # 이 한 줄을 Imager의 "공개 �
 ```
 이미 켜진 파이에는 이렇게 넣는다.
 ```powershell
-type $HOME\.ssh\id_ed25519.pub | ssh user01@<파이 IP> "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys"
+type $HOME\.ssh\id_ed25519.pub | ssh <사용자>@<파이 IP> "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys"
 ```
 
 ## 3. 지금 파이(R1)의 설정 가져가기
@@ -62,15 +62,15 @@ Get-Content "$B\config.txt" | Select-String "dtoverlay|dtparam"      # 들어갔
 
 새 파이에 전원을 넣고 1~2분 뒤 공유기에서 IP를 찾아 접속한다.
 ```powershell
-scp $HOME\Desktop\voice_kit.zip user01@<새 파이 IP>:~/
-ssh user01@<새 파이 IP>
+scp $HOME\Desktop\voice_kit.zip <사용자>@<새 파이 IP>:~/
+ssh <사용자>@<새 파이 IP>
 ```
 파이에서:
 ```bash
 git clone https://github.com/Newvvi/2026_AI_HUMAN_CARE_VOICE.git ~/AI_HUMAN_CARE
-bash ~/AI_HUMAN_CARE/voice/provision/setup_new_pi.sh --hostname r2-audio ~/voice_kit.zip
+bash ~/AI_HUMAN_CARE/voice/provision/setup_new_pi.sh --hostname r1-audio-b ~/voice_kit.zip
 ```
-`setup_new_pi.sh`가 하는 일: 시간대(Asia/Seoul)·시간 동기화, **와이파이 절전 끄기**, **로그를 재부팅 뒤에도 남기기**(최대 200MB), 기본 도구 설치, 키트 풀기와 `install.sh`. 여러 번 실행해도 안전하고, `DRY=1 FORCE=1 bash setup_new_pi.sh` 로 하지 않고 보기만 할 수 있다.
+`setup_new_pi.sh`가 하는 일: 시간대(Asia/Seoul)·시간 동기화, **와이파이 절전 끄기**, **로그를 재부팅 뒤에도 남기기**(최대 200MB), 기본 도구 설치, 키트 풀기와 `install.sh`. 여러 번 실행해도 안전하게 만들었지만, **이 스크립트를 실제 파이에서 처음부터 끝까지 돌린 기록은 없다**(키트의 `install.sh`는 파이 4·5에서 확인함). `DRY=1 FORCE=1 bash setup_new_pi.sh` 로 하지 않고 보기만 할 수 있다.
 
 끝나면 재부팅이 필요한지에 따라:
 ```bash
@@ -86,13 +86,13 @@ sudo nmcli connection add type wifi ifname wlan0 con-name hotspot ssid "<핫스�
 
 ## 6. Claude Code용 프롬프트
 
-PC에서 저장소 폴더(`~/Desktop/LAB/AI_HUMAN_CARE`)를 열고 Claude Code를 실행한 뒤 아래를 붙여 넣는다. (`CLAUDE.md`는 Claude Code가 자동으로 읽는다.)
+PC에서 저장소 폴더를 열고 Claude Code를 실행한 뒤 아래를 붙여 넣는다. (`CLAUDE.md`는 Claude Code가 자동으로 읽는다.)
 
 ````text
-이 저장소(PC: ~/Desktop/LAB/AI_HUMAN_CARE, GitHub Newvvi/2026_AI_HUMAN_CARE_VOICE)의 CLAUDE.md를 먼저 읽고 그 규칙을 따라줘. 그다음 voice/provision/README.md도 읽어.
+이 저장소(GitHub Newvvi/2026_AI_HUMAN_CARE_VOICE)의 CLAUDE.md를 먼저 읽고 그 규칙을 따라줘. 그다음 voice/provision/README.md도 읽어.
 
 [목표]
-새 SD 카드(라즈베리파이 4용)를 지금 쓰는 음성 파이(R1, user01@192.168.0.41)와 같은 환경으로 세팅할 수 있게 준비하고, 첫 부팅 후 세팅까지 같이 진행한다.
+새 SD 카드를 지금 쓰는 음성 파이(R1, <사용자>@<R1 IP>)와 같은 환경으로 세팅할 수 있게 준비하고, 첫 부팅 후 세팅까지 같이 진행한다.
 
 [안전 규칙 — 꼭 지켜줘]
 1. SD 카드를 굽거나 포맷하는 건 내가 직접 한다(Raspberry Pi Imager). 너는 드라이브를 지우거나 덮어쓰지 않는다. 드라이브에 파일을 쓸 때는 먼저 드라이브 글자·라벨·용량을 보여주고, 내가 "진행"이라고 하면 한다.
@@ -103,7 +103,7 @@ PC에서 저장소 폴더(`~/Desktop/LAB/AI_HUMAN_CARE`)를 열고 Claude Code�
 [1단계: 현재 R1 설정 수집]
 - ssh로 R1에 접속되는지 확인한다(키 인증이 안 되면 3번 규칙대로 나에게 요청).
 - R1에서 git pull이 필요하면 알려주고, `bash ~/AI_HUMAN_CARE/voice/provision/snapshot_pi.sh`를 실행해 결과 파일을 바탕화면 pi_snapshot.txt로 가져와서 읽는다.
-- 최신 키트를 R1에서 받아온다: `scp user01@192.168.0.41:~/voice_kit.zip 바탕화면` (수정 날짜가 12/1 이후이고 DC 제거가 들어간 빌드인지 확인).
+- 최신 키트를 R1에서 받아온다: `scp <사용자>@<R1 IP>:~/voice_kit.zip 바탕화면` (수정 날짜가 12/1 이후이고 DC 제거가 들어간 빌드인지 확인).
 - 스냅샷을 요약해서 Imager 설정값 표(호스트 이름, 사용자, SSH 방식, 와이파이 국가, 시간대, 키보드, OS 종류)를 만들어 보여줘. 비밀번호 칸은 "직접 입력"으로 비워둔다. R1과 달라져야 하는 점(예: R1이 데스크톱판이면 새 카드는 Lite)도 알려줘.
 
 [2단계: 굽기 전]
@@ -131,13 +131,13 @@ PC에서 저장소 폴더(`~/Desktop/LAB/AI_HUMAN_CARE`)를 열고 Claude Code�
 1. 파이를 `sudo poweroff`로 끄고 카드를 PC 카드리더에 꽂는다 (Windows가 "포맷하시겠습니까?"를 물으면 **취소**).
 2. Win32DiskImager → 파일 이름 `r1_golden.img` → **Read**.
 3. 새 카드에 같은 프로그램으로 **Write** (카드는 원본과 같거나 큰 용량).
-4. 새 카드를 꽂기 전에 bootfs의 `ssh` 설정은 그대로이므로, 부팅 후 **호스트 이름을 바꾼다**: `sudo hostnamectl set-hostname r2-audio`, 그리고 SSH 호스트 키를 새로: `sudo rm /etc/ssh/ssh_host_* && sudo dpkg-reconfigure openssh-server`.
+4. 새 카드를 꽂기 전에 bootfs의 `ssh` 설정은 그대로이므로, 부팅 후 **호스트 이름을 바꾼다**: `sudo hostnamectl set-hostname r1-audio-b`, 그리고 SSH 호스트 키를 새로: `sudo rm /etc/ssh/ssh_host_* && sudo dpkg-reconfigure openssh-server`.
 
-이미지에는 `~/own_test`의 녹음도 함께 들어가 용량이 크다. 코드는 저장소, 모델과 키트는 드라이브에서 받을 수 있으니 **A 방식이 기본**이다.
+이미지에는 파이에 남은 녹음과 기록도 함께 들어간다. 코드는 저장소, 모델과 키트는 드라이브에서 받을 수 있으니 **A 방식이 기본**이다.
 
 ## 8. 카드·전원 주의 (12/1 R1 오류에서)
 
 - 끌 때는 **`sudo poweroff`로 끈 뒤 전원을 뽑는다.** 바로 뽑으면 파일 시스템 오류가 날 수 있다.
-- 정격 어댑터(5V 3A)를 쓰고, 마이크 HAT·USB 기기를 같이 꽂을 때 `vcgencmd get_throttled`가 `0x0`인지 확인한다.
+- 정격 어댑터(파이 4는 5V 3A, 파이 5는 5V 5A)를 쓰고, 마이크 HAT·USB 기기를 같이 꽂을 때 `vcgencmd get_throttled`가 `0x0`인지 확인한다.
 - 카드는 정품(SanDisk 등) 32GB 이상, 중요한 녹음은 카드에만 두지 않고 PC에 복사해 둔다.
 - 서비스 로그는 `setup_new_pi.sh`가 영구 저장으로 바꿔 주므로, 문제가 생기면 재부팅해도 `journalctl -u kws`로 볼 수 있다.

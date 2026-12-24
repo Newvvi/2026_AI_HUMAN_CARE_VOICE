@@ -1118,7 +1118,7 @@ def cmd_pack(args):
     mb = os.path.getsize(name) / 1e6
     print("✓ %s (%.0fMB)" % (name, mb))
     print("PC(PowerShell)에서 받기:")
-    print("  scp %s@%s:%s ." % (os.environ.get("USER", "user01"), my_ip(), name))
+    print("  scp %s@%s:%s ." % (os.environ.get("USER", "<사용자>"), my_ip(), name))
     print("  tar -xzf %s" % os.path.basename(name))
 
 # ---------------------------------------------------------------- 시작

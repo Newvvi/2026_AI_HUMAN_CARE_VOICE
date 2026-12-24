@@ -2,6 +2,7 @@
 # 현장 가기 전·도착 직후 점검: 한 번에 확인하고 ✓(정상) / !(주의) / ✗(고쳐야 함)로 보여 준다
 # 사용: bash preflight.sh      ✗가 하나라도 있으면 종료 코드 1
 cd "$(dirname "$0")"
+source ./mqtt_pw.sh
 OK=0; WARN=0; BAD=0
 ok()   { echo -e "\033[32m ✓ $*\033[0m"; OK=$((OK+1)); }
 warn() { echo -e "\033[33m ! $*\033[0m"; WARN=$((WARN+1)); }
@@ -35,7 +36,7 @@ else bad "reSpeaker 마이크 카드가 안 보여요 (bash setup_mic.sh → 재
 
 echo "== MQTT·감지 서비스"
 systemctl is-active --quiet mosquitto && ok "MQTT 서버 켜짐" || bad "MQTT 서버(mosquitto)가 꺼져 있어요"
-ST=$(mosquitto_sub -h localhost -u app -P 12345678 -t home/status/audio -C 1 -W 3 2>/dev/null)
+ST=$(mosquitto_sub -h localhost -u app -P "$(mqtt_pw)" -t home/status/audio -C 1 -W 3 2>/dev/null)
 case "$ST" in
   online)  ok "음성 상태: online (app 계정으로 받음)";;
   offline) warn "음성 상태가 offline (감지 서비스가 꺼져 있어요)";;

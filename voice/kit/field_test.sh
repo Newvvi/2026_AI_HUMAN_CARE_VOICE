@@ -43,6 +43,6 @@ case "$1" in
     [ "$(cat "$OUT/.svc_was_active" 2>/dev/null)" = 1 ] && { sudo systemctl start kws && echo "자동 실행(kws)을 다시 켰어요"; }
     rm -f "$STATE"
     echo "== 시험 끝: $OUT"; echo "  감지 $(grep -c '^\[감지\]' "$OUT/run.log")번 | 메모 $(grep -c . "$OUT/notes.txt" 2>/dev/null || echo 0)줄"; ls -la "$OUT" | awk 'NR>1 && $9!="." && $9!=".." {print "  "$5" 바이트  "$9}'
-    echo "  가져오기(PC PowerShell):  scp -r user01@$IP:$OUT \"\$HOME\\Desktop\\\"" ;;
+    echo "  가져오기(PC PowerShell):  scp -r $(id -un)@$IP:$OUT \"\$HOME\\Desktop\\\"" ;;
   *) echo "사용: bash field_test.sh start [이름] | note \"메모\" | status | stop"; exit 1 ;;
 esac

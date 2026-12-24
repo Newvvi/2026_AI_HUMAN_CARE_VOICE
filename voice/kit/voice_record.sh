@@ -65,6 +65,6 @@ for D in 1m 3m; do
   done; done
 done
 echo; echo "완료: $OUT  ($(ls "$OUT"/*.wav | wc -l)개)"
-echo "가져오기(PC):  scp -r user01@<파이IP>:$OUT \"\$HOME\\Desktop\\\""
+echo "가져오기(PC):  scp -r $(id -un)@<파이IP>:$OUT \"\$HOME\\Desktop\\\""
 echo "※ 소리 파일은 GitHub·외부 서비스에 올리지 않습니다. 동의서의 보관 장소·기간을 따르세요."
 cleanup

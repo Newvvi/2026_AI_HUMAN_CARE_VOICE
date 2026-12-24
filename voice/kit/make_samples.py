@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""시험 키트용 샘플 만들기 (음성 파이에서 실행, 가상환경 ~/asr)
+"""시험 키트용 샘플 만들기 (음성 파이에서 실행, numpy·onnxruntime 필요. build_kit.sh가 부른다)
 ~/own_test 의 보정·시험 녹음(C1, P1)에서 위급 말을 잘라 내고, 실제 모델로 감지되는 것만 계열별로 골라 저장한다.
 배경 소리는 조용한 방 녹음(C0)을 쓴다.
   python3 make_samples.py <저장 폴더> [kws_service.py가 있는 폴더]"""

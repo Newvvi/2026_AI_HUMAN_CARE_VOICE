@@ -11,6 +11,8 @@
  "pre_s": 10.0,
  "post_s": 1.0,
  "max_clips": 300,
+ "near_miss_thr": 0.30,
+ "near_miss_max": 200,
  "mqtt": {
   "host": "localhost",
   "port": 1883,
