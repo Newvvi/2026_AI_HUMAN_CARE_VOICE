@@ -1,6 +1,6 @@
 # 21. 파이 4 vs 파이 5 음성 감지 성능 비교
 
-> 12/5 저녁, 12/4 파이 5 기준선(E-318\~E-321, [20](20_PI5_SETUP_AND_PERF.md))과 같은 방법·코드·모델·`gate_rel_db` 10으로 파이 4를 재서 비교한 기록. 측정 방법은 [perf/SPEC_PI5_BASELINE.md](perf/SPEC_PI5_BASELINE.md), 수치는 [perf/pi5_baseline.json](perf/pi5_baseline.json)·[perf/pi4_results.json](perf/pi4_results.json). 기록: E-324\~E-326. 원본 CSV는 PC `pi-benchmark/pi4_raw/`와 파이 4 `~/perf_logs/`에만 있다(저장소에는 올리지 않음).
+> 12/5 저녁, 12/4 파이 5 기준선(E-318\~E-321, [20](20_PI5_SETUP_AND_PERF.md))과 같은 방법·코드·모델·`gate_rel_db` 10으로 파이 4를 재서 비교한 기록. 측정 방법은 [perf/SPEC_PI5_BASELINE.md](SPEC_PI5_BASELINE.md), 수치는 [perf/pi5_baseline.json](pi5_baseline.json)·[perf/pi4_results.json](pi4_results.json). 기록: E-324\~E-326. 원본 CSV는 PC `pi-benchmark/pi4_raw/`와 파이 4 `~/perf_logs/`에만 있다(저장소에는 올리지 않음).
 
 ## 1. 조건 차이 (비교 전에 알아둘 것)
 | 항목 | 파이 5 | 파이 4 |

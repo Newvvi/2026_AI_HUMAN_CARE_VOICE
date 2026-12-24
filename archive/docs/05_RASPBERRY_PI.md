@@ -40,8 +40,8 @@ pip install --upgrade pip
 pip install numpy scipy soundfile onnxruntime
 ```
 
-- 모델 파일 3개(`urgent_v1_speech.onnx`, `mel_fb.npy`, `urgent_v1_speech_config.json`)는 코랩에서 만들고(`code/colab/cell_P1_export_onnx.py`), 노트북을 거쳐 파이로 복사한다 (`scp`, 아래).
-- 속도 측정: `code/scripts/bench.py`를 `~/urgent/bench.py`로 두고 `python ~/urgent/bench.py`.
+- 모델 파일 3개(`urgent_v1_speech.onnx`, `mel_fb.npy`, `urgent_v1_speech_config.json`)는 코랩에서 만들고(`archive/code/colab/cell_P1_export_onnx.py`), 노트북을 거쳐 파이로 복사한다 (`scp`, 아래).
+- 속도 측정: `archive/code/scripts/bench.py`를 `~/urgent/bench.py`로 두고 `python ~/urgent/bench.py`.
 
 ## 3. 속도 측정 결과 (모델 238.5KB)
 
@@ -133,7 +133,7 @@ git --version; make --version | head -1; dtc --version
 | 전달 | 앱 쪽 방식 확정 필요 ([08_TEAM_SHARING](08_TEAM_SHARING.md)) |
 | 안정성 | 부팅 시 자동 시작, 전송 실패 시 재시도, 시각 동기화 확인 |
 
-## 7. 가짜 실시간 감지기 (`code/scripts/detector.py`)
+## 7. 가짜 실시간 감지기 (`archive/code/scripts/detector.py`)
 
 wav 파일을 마이크처럼 0.5초씩 흘려 보내고, 최근 2.5초를 판단하는 프로그램이다. 입력을 마이크로 바꾸면 그대로 실제 감지기의 뼈대가 된다.
 
@@ -153,7 +153,7 @@ python ~/urgent/detector.py ~/urgent/streams/stream_urg_first10min.wav \
 | 코랩과의 확률 차이 | 최대 1.84e-03 (시각 차이 0) → 원인 미확인, [07](07_ROADMAP.md) A1b |
 | 임시 규칙(기준값 0.95, 연속 3회, 쉼 10초) | 경보 8번, 위급 문장 18개 중 5개 감지(28%), 지연 중앙값 2.4초, 문장 밖 경보 2번 |
 
-## 8. 감지 서비스 (`code/scripts/urgent_service.py`)
+## 8. 감지 서비스 (`archive/code/scripts/urgent_service.py`)
 
 `detector.py`에 **판단 규칙, 앞뒤 10초 클립 저장, 앱용 JSON, 저장 관리**를 붙인 프로그램이다.
 
@@ -187,15 +187,15 @@ python ~/urgent/urgent_service.py --mic plughw:<카드번호>,0 --channels 2    
 - **속도 (int8, 폭 5, 구간당)**: tiny 2.7초, base 5.5초, small 18.8초 (스레드 2). 구간 길이와 상관없이 거의 일정하다 (Whisper가 입력을 30초로 채움).
 - **설정**: 온도 0, 출력 32토큰 제한으로 평균 9.6초 → 1.94초(스레드 4). 내장 VAD는 쓰지 않음.
 - **열**: 방열판 없는 파이4가 유휴 60℃대에서 시작해 40분 연속 실행에서 최고 82.7℃, 온도 소프트제한이 걸렸다. `vcgencmd get_throttled` 읽는 법: 하위 비트(0x1 저전압, 0x2 클럭 제한, 0x4 스로틀링, 0x8 온도 소프트제한)는 **지금** 상태, 상위 비트(0x10000, 0x20000, 0x40000, 0x80000)는 **부팅 후 발생 기록**. 표시를 지우려면 재부팅.
-- **m4a 읽기 오류**: faster-whisper 1.2.1이 `av.open(..., metadata_errors=...)`를 호출하는데 PyAV 19가 이 인자를 받지 않아 `TypeError`가 난다. `voice_service.py`는 이때 PyAV로 직접 읽는다 ([09 #28](09_CORRECTIONS_AND_LESSONS.md)).
+- **m4a 읽기 오류**: faster-whisper 1.2.1이 `av.open(..., metadata_errors=...)`를 호출하는데 PyAV 19가 이 인자를 받지 않아 `TypeError`가 난다. `voice_service.py`는 이때 PyAV로 직접 읽는다 ([09 #28](../../docs/record/09_CORRECTIONS_AND_LESSONS.md)).
 - **가상환경**: 새 ssh 창에서는 `source ~/asr/bin/activate`를 다시 해야 한다 (프롬프트 앞 `(asr)` 확인). 안 하면 `No module named 'faster_whisper'`.
 - **파일 옮기기**: PC에서 `scp`로 보낸다 (파이 접속 창이 아니라 **PC 터미널**에서 실행). 한글 파일 이름은 영문으로 바꿔서 옮긴다.
 - **MQTT(Mosquitto)**: 앱 파트가 안내한 방식(`mosquitto`, `mosquitto-clients` 설치, 비밀번호 파일, `listener 1883`, `allow_anonymous false`)으로 파이4에 직접 설치해 시험할 예정. 가상환경에는 `pip install paho-mqtt`가 따로 필요하다. 계정과 비밀번호는 코드에 쓰지 않고 환경변수 `MQTT_PASSWORD`로 전달한다. **(아직 시험하지 않음)**
 
 ### 9-1. 서비스 운용 (v0.3, 파이 실측 대기)
 
-- **설정 파일**: `voice_service.json` (예시 `code/voice_pi/voice_service.example.json`). 키는 옵션 이름에서 `-`를 `_`로. 비밀번호·토큰 키는 거부된다. 비밀번호는 `/etc/voice_service.env`(권한 600)의 `MQTT_PASSWORD`.
-- **자동 시작**: `code/voice_pi/voice_service.service`를 `/etc/systemd/system/`에 설치 (파일 첫머리 주석에 순서). `Restart=always`로 죽으면 재시작, `journalctl -u voice_service -f`로 로그, `status.json`(30초마다 갱신)으로 메모리·온도·디스크·재시도 현황.
+- **설정 파일**: `voice_service.json` (예시 `archive/code/voice_pi/voice_service.example.json`). 키는 옵션 이름에서 `-`를 `_`로. 비밀번호·토큰 키는 거부된다. 비밀번호는 `/etc/voice_service.env`(권한 600)의 `MQTT_PASSWORD`.
+- **자동 시작**: `archive/code/voice_pi/voice_service.service`를 `/etc/systemd/system/`에 설치 (파일 첫머리 주석에 순서). `Restart=always`로 죽으면 재시작, `journalctl -u voice_service -f`로 로그, `status.json`(30초마다 갱신)으로 메모리·온도·디스크·재시도 현황.
 - **장시간 시험**: `make_soak_wav.py`로 연속 일상 소리에 위급 발화를 20분마다 끼운 파일을 만들고, `voice_service.py --wav <파일> --realtime`으로 실제 속도로 돌린 뒤 `check_soak.py`로 감지·오경보·지연을 확인.
 - **마이크**: 설치 전 `mic_precheck.sh`, 설치와 보정은 [13 런북](13_MIC_DAY_RUNBOOK.md) (마이크 도착 후, 실장비 시험 전).
 - **파이 확인 결과 (11/08, 파일 입력)**: 서비스 메모리 약 660MB(모델 두 개), 시작 후 준비까지 약 36초, 강제 종료 후 12초 안에 재시작, 정상 종료 1.3초, 재부팅 후 자동 시작, MQTT 17/17 도착, 3시간 연속 실행에서 메모리 증가 없음·온도 최고 59.4°C ([11 §7-1](11_VOICE_ASR_TRACK.md)).
@@ -205,5 +205,5 @@ python ~/urgent/urgent_service.py --mic plughw:<카드번호>,0 --channels 2    
 
 - 일반 CPU 벤치마크에서 파이5는 파이4의 약 2.1~2.3배(최대 약 3배)로 보고된다 (제3자 측정 포함, 확인 필요: [Yodeck](https://www.yodeck.com/news/raspberry-pi-5/), [Zbotic](https://zbotic.in/raspberry-pi-5-benchmarks-real-performance-numbers-vs-pi-4/)). 우리 Whisper 측정값에 곱한 추정표는 [11 §8](11_VOICE_ASR_TRACK.md).
 - 파이5는 H.264 하드웨어 인코더가 없어 영상 클립을 계속 인코딩하면 코어 하나쯤 든다 ([Raspberry Pi 백서](https://pip-assets.raspberrypi.com/categories/685-app-notes-guides-whitepapers/documents/RP-010033-WP-1-H.264%20encoding%20performance%20on%20Raspberry%20Pi%205_series%20computers.pdf)). 영상은 이벤트 때만 인코딩하는 방식을 권한다.
-- 파이5가 오면 `code/voice_pi/bench_asr_pi.py`를 영상 프로그램을 끈 상태와 켠 상태로 각각 실행해서 추정을 확인한다.
+- 파이5가 오면 `archive/code/voice_pi/bench_asr_pi.py`를 영상 프로그램을 끈 상태와 켠 상태로 각각 실행해서 추정을 확인한다.
 

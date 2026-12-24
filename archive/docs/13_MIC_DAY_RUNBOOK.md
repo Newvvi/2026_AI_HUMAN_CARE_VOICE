@@ -5,7 +5,7 @@
 
 ## 1. 장착 전 (파이 전원을 켠 상태에서, 5분)
 
-1. 파이에서 `bash mic_precheck.sh` ([code/voice_pi/](../code/voice_pi/README.md)). 출력에 IP·계정은 나오지 않으니 그대로 공유해도 됩니다. 확인할 것: OS/커널, `/boot/firmware/config.txt` 위치, 도구(git, make, dtc), 녹음 장치(HDMI만 보여야 정상), 시간 동기화, 파이썬 패키지.
+1. 파이에서 `bash mic_precheck.sh` ([archive/code/voice_pi/](../code/voice_pi/README.md)). 출력에 IP·계정은 나오지 않으니 그대로 공유해도 됩니다. 확인할 것: OS/커널, `/boot/firmware/config.txt` 위치, 도구(git, make, dtc), 녹음 장치(HDMI만 보여야 정상), 시간 동기화, 파이썬 패키지.
 2. 없는 것은 미리 설치: `sudo apt install -y git make device-tree-compiler i2c-tools libportaudio2`, 가상환경에 `pip install sounddevice paho-mqtt`.
 3. 방열판이나 팬을 붙이는 것을 권합니다 (방열판 없는 파이4에서 온도 제한이 걸렸음, [11 §6-4](11_VOICE_ASR_TRACK.md)).
 
@@ -46,13 +46,13 @@
 | S7 | 반복 호출 | 5초 간격 6번 | 이벤트 지연: `detected_at - occurred_at` (이벤트 기록에서 계산) |
 | S8 | 24시간 연속 | systemd로 실행 | 온도, 메모리(`status.json`의 `rss_mb`), 디스크, 와이파이 재접속, 크래시 없음 |
 
-- **보정용과 최종 시험용을 나눕니다** ([02 D28](02_DECISIONS.md)). 게이트와 재시도 조건을 정하는 데 쓴 녹음(S1, 4번의 보정 녹음)은 최종 시험에 쓰지 않고, 최종 시험(S5, S6)은 **다른 날** 새로 녹음합니다.
-- 다른 사람의 목소리를 녹음할 때는 [14 동의서 양식](14_RECORDING_CONSENT_TEMPLATE.md)을 받습니다. 위급 연기에서 **실제로 넘어지지 않습니다**.
+- **보정용과 최종 시험용을 나눕니다** ([02 D28](../../docs/record/02_DECISIONS.md)). 게이트와 재시도 조건을 정하는 데 쓴 녹음(S1, 4번의 보정 녹음)은 최종 시험에 쓰지 않고, 최종 시험(S5, S6)은 **다른 날** 새로 녹음합니다.
+- 다른 사람의 목소리를 녹음할 때는 [14 동의서 양식](../../docs/operation/14_RECORDING_CONSENT_TEMPLATE.md)을 받습니다. 위급 연기에서 **실제로 넘어지지 않습니다**.
 
 ## 7. 도착 후 기록할 것
 
 - [ ] 카드 번호, 채널 음량 차이, 추천 `--gate-db`, 설치 중 막힌 점 → [05 §5](05_RASPBERRY_PI.md)와 이 문서
-- [ ] S1~S8 결과 표 → [11](11_VOICE_ASR_TRACK.md)에 "reSpeaker 실측" 절 추가, [EXPERIMENT_LOG](EXPERIMENT_LOG.md)에 행 추가
+- [ ] S1~S8 결과 표 → [11](11_VOICE_ASR_TRACK.md)에 "reSpeaker 실측" 절 추가, [EXPERIMENT_LOG](../../docs/record/EXPERIMENT_LOG.md)에 행 추가
 - [ ] 협약안의 반복 규칙 횟수·시간 조정 ([12 §5](12_TEAM_AGREEMENT_V05.md)), 오경보 허용 수준 합의
 - [ ] 파이5 도착 후 같은 시험(S1, S5, S7, S8)을 영상과 함께 반복
 

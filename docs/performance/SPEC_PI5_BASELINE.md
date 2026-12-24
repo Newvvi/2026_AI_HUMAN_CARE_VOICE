@@ -1,6 +1,6 @@
 # SPEC — 파이 5 성능 기준선 (음성 파트)
 
-> 작성 2026-12-05. 근거: 저장소 `docs/20_PI5_SETUP_AND_PERF.md`, `docs/EXPERIMENT_LOG.md`(E-317\~E-323), `docs/02_DECISIONS.md`(D52·D54), `voice/tools/`, `voice/pi/`. 모든 수치는 **2026-12-04 밤 파이 5에서 한 번씩 측정**한 값이다(반복 측정 없음). 원본 CSV(`~/perf_logs/`)는 파이에 있고 이 문서를 만든 환경에서는 열지 못했으므로, 값은 실험 기록에 적힌 것을 그대로 옮겼다. 기계가 읽는 값은 `pi5_baseline.json`.
+> 작성 2026-12-05. 근거: 저장소 `docs/performance/20_PI5_SETUP_AND_PERF.md`, `docs/record/EXPERIMENT_LOG.md`(E-317\~E-323), `docs/record/02_DECISIONS.md`(D52·D54), `voice/tools/`, `voice/pi/`. 모든 수치는 **2026-12-04 밤 파이 5에서 한 번씩 측정**한 값이다(반복 측정 없음). 원본 CSV(`~/perf_logs/`)는 파이에 있고 이 문서를 만든 환경에서는 열지 못했으므로, 값은 실험 기록에 적힌 것을 그대로 옮겼다. 기계가 읽는 값은 `pi5_baseline.json`.
 
 ## 1. 목적과 범위
 - 목적: 음성 감지 프로그램(`kws_service.py`)이 파이 5에서 돌 때의 부하·온도·팬·메모리·지연의 기준선을 남겨, 다른 보드(파이 4 등)나 이후 변경과 같은 방법으로 비교한다.

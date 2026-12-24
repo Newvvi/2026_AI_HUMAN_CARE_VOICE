@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measured_on": "2026-12-04",
-  "source": "docs/20_PI5_SETUP_AND_PERF.md; docs/EXPERIMENT_LOG.md E-317..E-323 (raw CSVs remain on the Pi at ~/perf_logs/)",
+  "source": "docs/performance/20_PI5_SETUP_AND_PERF.md; docs/record/EXPERIMENT_LOG.md E-317..E-323 (raw CSVs remain on the Pi at ~/perf_logs/)",
   "notes": "Single run per condition. Values transcribed from experiment log, not recomputed from raw CSV. null = not recorded.",
   "environment": {
     "board": "Raspberry Pi 5 8GB",

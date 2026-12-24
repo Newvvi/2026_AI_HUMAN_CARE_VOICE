@@ -28,4 +28,4 @@ PyTorch(학습), ONNX / onnxruntime(파이 실행), numpy, scipy, soundfile, Goo
 
 ## 작성 방식
 
-이 저장소의 문서와 코드는 프로젝트 진행자가 AI 어시스턴트(Claude)와 협업하며 진행·기록한 것이다. 코드는 실행 환경에서 검산했고, 처음 판단이 틀렸던 부분은 [09](09_CORRECTIONS_AND_LESSONS.md)에 남겼다. (이 항목의 표현은 팀 규정에 맞게 수정해도 된다.)
+이 저장소의 문서와 코드는 프로젝트 진행자가 AI 어시스턴트(Claude)와 협업하며 진행·기록한 것이다. 코드는 실행 환경에서 검산했고, 처음 판단이 틀렸던 부분은 [09](record/09_CORRECTIONS_AND_LESSONS.md)에 남겼다. (이 항목의 표현은 팀 규정에 맞게 수정해도 된다.)

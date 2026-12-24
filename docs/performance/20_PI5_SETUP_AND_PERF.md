@@ -1,7 +1,7 @@
 # 20. 파이 5 환경과 성능 (음성 파트)
 
 > 12/4 밤, 파이 5(8GB)를 주력 개발·시험 기기이자 전시용 기기로 쓰기 위해 설정을 정리하고 부하·온도·팬·시계를 측정한 기록. 작성: 박지원 (Claude 보조). 숫자는 모두 12/4 밤 측정이고, 파이 4 값은 저장소의 이전 기록이다.
-> 관련: [19. 전시 운영 안내](19_OPS_GUIDE_EXHIBITION.md), [D54](02_DECISIONS.md), [E-317\~E-321](EXPERIMENT_LOG.md), 측정 도구 `voice/tools/`
+> 관련: [19. 전시 운영 안내](../operation/19_OPS_GUIDE_EXHIBITION.md), [D54](../record/02_DECISIONS.md), [E-317\~E-321](../record/EXPERIMENT_LOG.md), 측정 도구 `voice/tools/`
 
 ## 1. 한눈에 보기
 

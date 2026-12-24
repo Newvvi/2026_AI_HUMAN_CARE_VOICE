@@ -1,4 +1,4 @@
-# code/voice_pi/ — 파이용 음성(단어 인식) 서비스와 시험 도구 (11/08)
+# archive/code/voice_pi/ — 파이용 음성(단어 인식) 서비스와 시험 도구 (11/08)
 
 설명과 결과는 [../../docs/11_VOICE_ASR_TRACK.md](../../docs/11_VOICE_ASR_TRACK.md)를 보세요.
 파이 주소, 계정, MQTT 비밀번호는 코드에 넣지 않습니다 (옵션과 환경변수로 받음).
@@ -23,7 +23,7 @@ pip install faster-whisper numpy            # MQTT: paho-mqtt, 마이크: soundd
 
 - 처음 실행할 때 모델(tiny, base, small)을 내려받으므로 인터넷이 필요합니다.
 - 새 접속 창에서는 `source ~/asr/bin/activate`를 다시 해야 합니다 (프롬프트 앞에 `(asr)`가 보여야 함).
-- faster-whisper 1.2.1과 PyAV 19가 맞지 않아 m4a를 읽을 때 `metadata_errors` 오류가 났습니다. `voice_service.py`는 이 경우 PyAV로 직접 읽도록 되어 있습니다 ([09 #28](../../docs/09_CORRECTIONS_AND_LESSONS.md)).
+- faster-whisper 1.2.1과 PyAV 19가 맞지 않아 m4a를 읽을 때 `metadata_errors` 오류가 났습니다. `voice_service.py`는 이 경우 PyAV로 직접 읽도록 되어 있습니다 ([09 #28](../../../docs/record/09_CORRECTIONS_AND_LESSONS.md)).
 
 ## v0.3에서 추가된 것 (11/08)
 

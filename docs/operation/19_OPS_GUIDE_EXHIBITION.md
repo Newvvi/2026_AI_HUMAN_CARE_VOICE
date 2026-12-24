@@ -189,4 +189,4 @@ bash watch.sh            # 받는 쪽 화면 (다른 창)
 - [ ] 다음 주 현장 테스트: 팀 전체 최종 테스트 (현장 네트워크·앱 브로커 주소·시계 기준 확인, 전원을 뽑았다 켜는 시험)
 - 마이크는 전시까지 본인 보관, 모든 시험은 10~30분 단위
 
-참고: [키트 전체 안내 voice/kit/README](../voice/kit/README.md), [14 동의서](14_RECORDING_CONSENT_TEMPLATE.md), [17 인계 요약](17_HANDOFF_SUMMARY.md), [D52 게이트 10](02_DECISIONS.md), [D53 운영 방식](02_DECISIONS.md)
+참고: [키트 전체 안내 voice/kit/README](../../voice/kit/README.md), [14 동의서](14_RECORDING_CONSENT_TEMPLATE.md), [17 인계 요약](17_HANDOFF_SUMMARY.md), [D52 게이트 10](../record/02_DECISIONS.md), [D53 운영 방식](../record/02_DECISIONS.md)

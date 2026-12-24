@@ -2,7 +2,7 @@
 
 > 이미지 파트가 파이5를 받으면 그쪽에서 쓰게 되므로, **파이5가 우리 손에 있는 1~2시간 동안** 가장 큰 미확인(파이5 속도, 모델 크기 결정, 열)을 실측하는 계획입니다. 파이5는 아직 도착하지 않았고, 아래는 **계획이며 실행 전**입니다. 파이5 수치는 [11 §8](11_VOICE_ASR_TRACK.md)의 추정입니다.
 
-> **상태 (12/5 갱신)**: 이 계획은 11/08 Whisper 방식 기준이고, 아래 `pi5_session.sh`로 실행한 기록은 저장소에서 찾지 못했다(확인 필요). 파이5는 이후 현재 방식(TC-ResNet 감지)으로 12/2\~12/4에 직접 쓰고 측정했다 → [20. 파이 5 환경과 성능](20_PI5_SETUP_AND_PERF.md), [E-318\~E-321](EXPERIMENT_LOG.md). 같은 조건으로 파이 4와 비교한 결과는 [21](21_PI4_VS_PI5_PERF.md). 아래 본문은 당시 계획 그대로 둔다.
+> **상태 (12/5 갱신)**: 이 계획은 11/08 Whisper 방식 기준이고, 아래 `pi5_session.sh`로 실행한 기록은 저장소에서 찾지 못했다(확인 필요). 파이5는 이후 현재 방식(TC-ResNet 감지)으로 12/2\~12/4에 직접 쓰고 측정했다 → [20. 파이 5 환경과 성능](../../docs/performance/20_PI5_SETUP_AND_PERF.md), [E-318\~E-321](../../docs/record/EXPERIMENT_LOG.md). 같은 조건으로 파이 4와 비교한 결과는 [21](../../docs/performance/21_PI4_VS_PI5_PERF.md). 아래 본문은 당시 계획 그대로 둔다.
 
 ## 1. 해 볼 만한가
 
@@ -23,7 +23,7 @@ kernel=kernel8.img
 
 1. 파이5 커널 확인: `ls /boot/firmware/kernel_2712.img` (파일이 보이면 정상)
 2. 부하 모의 도구: `sudo apt install -y stress-ng`
-3. 세션 스크립트 설치: `~/voice/pi5_session.sh` (`code/voice_pi/`에서 복사)
+3. 세션 스크립트 설치: `~/voice/pi5_session.sh` (`archive/code/voice_pi/`에서 복사)
 4. 모델 캐시 확인: `ls ~/.cache/huggingface/hub | grep -i whisper` (tiny, base, small이 있어야 인터넷 없이도 동작)
 5. 서비스 자동 시작이 꺼져 있는지: `systemctl is-enabled voice_service` (`disabled`여야 함)
 6. 파일 확인: `ls ~/pi_bench ~/e1.m4a ~/e2.m4a ~/new3 ~/voice/soak.wav`
@@ -58,7 +58,7 @@ kernel=kernel8.img
 | 열 (15분, 기본 설정) | 방열판 없이 최고 82℃ | 냉각이 있을 때 `get_throttled`의 **지금** 비트가 없음 |
 | 부하 중 지연 | (파이4는 모의 없음) | 코어 3개 부하에서도 첫 인식 지연이 3초대를 유지하는지 |
 
-결과는 [11 §8](11_VOICE_ASR_TRACK.md)의 추정표를 실측으로 바꾸고 [EXPERIMENT_LOG](EXPERIMENT_LOG.md)에 행을 추가해 기록하며, 모델 크기 결정은 [02 D26](02_DECISIONS.md)을 갱신합니다.
+결과는 [11 §8](11_VOICE_ASR_TRACK.md)의 추정표를 실측으로 바꾸고 [EXPERIMENT_LOG](../../docs/record/EXPERIMENT_LOG.md)에 행을 추가해 기록하며, 모델 크기 결정은 [02 D26](../../docs/record/02_DECISIONS.md)을 갱신합니다.
 
 ## 7. 지킬 것
 
